@@ -1,0 +1,2221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Battle Dudes TCG — 78-Card Complete Edition</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --panel: #1e293b;
+    --panel2: #162033;
+    --border: #334155;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --gold: #f59e0b;
+    --green: #10b981;
+    --red: #ef4444;
+    --blue: #3b82f6;
+    --purple: #a855f7;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow-x: hidden;
+  }
+  header {
+    background: #0b1120;
+    border-bottom: 1px solid var(--border);
+    padding: 10px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    position: sticky;
+    top: 0;
+    z-index: 30;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.15rem; letter-spacing: 0.3px; }
+  .brand span.badge { background: linear-gradient(135deg, #f59e0b, #ea580c); color: #0b1120; font-size: 0.7rem; padding: 2px 7px; border-radius: 999px; font-weight: 900; }
+  .hud { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .pill {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    padding: 6px 11px;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  button {
+    cursor: pointer;
+    font-family: inherit;
+    font-weight: 700;
+    border: 1px solid var(--border);
+    background: var(--panel);
+    color: var(--text);
+    padding: 7px 12px;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    transition: transform 0.08s ease, background 0.15s ease, border-color 0.15s ease;
+  }
+  button:hover:not(:disabled) { background: #273549; border-color: #475569; }
+  button:active:not(:disabled) { transform: scale(0.97); }
+  button:disabled { opacity: 0.45; cursor: not-allowed; }
+  button.primary { background: linear-gradient(135deg, #2563eb, #1d4ed8); border-color: #3b82f6; }
+  button.primary:hover:not(:disabled) { background: linear-gradient(135deg, #3b82f6, #2563eb); }
+  button.success { background: linear-gradient(135deg, #059669, #047857); border-color: #10b981; }
+  button.gold-btn { background: linear-gradient(135deg, #d97706, #b45309); border-color: #f59e0b; color: #fff; }
+  button.danger { background: #7f1d1d; border-color: #ef4444; }
+
+  .layout { display: flex; flex: 1; min-height: 0; }
+  aside.sidebar {
+    width: 220px;
+    background: #0b1120;
+    border-right: 1px solid var(--border);
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .nav-btn {
+    width: 100%;
+    text-align: left;
+    padding: 10px 12px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: transparent;
+    border: 1px solid transparent;
+    font-size: 0.9rem;
+  }
+  .nav-btn:hover { background: var(--panel); }
+  .nav-btn.active { background: var(--panel); border-color: #3b82f6; color: #60a5fa; }
+  .quest-dot { background: #10b981; color: #052e16; font-size: 0.7rem; padding: 1px 6px; border-radius: 999px; font-weight: 900; }
+
+  main { flex: 1; padding: 18px; overflow-y: auto; max-width: 1320px; width: 100%; }
+  .section { display: none; }
+  .section.active { display: block; }
+  h2 { font-size: 1.3rem; margin-bottom: 6px; }
+  p.sub { color: var(--muted); font-size: 0.88rem; margin-bottom: 14px; }
+
+  .box {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+    margin-bottom: 16px;
+  }
+  .trainer-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .trainer-card.t2-unlocked {
+    border-color: #f59e0b;
+    background: linear-gradient(160deg, #1e293b, #1b2234);
+  }
+  .tier-toggle-row {
+    display: flex;
+    gap: 6px;
+    margin-top: 6px;
+  }
+  .tier-toggle-row button {
+    flex: 1;
+    padding: 5px 8px;
+    font-size: 0.75rem;
+  }
+  .lucky-pack-card {
+    background: linear-gradient(155deg, #172536, #142622);
+    border: 2px solid #f59e0b;
+    box-shadow: 0 0 14px rgba(16, 185, 129, 0.14);
+  }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(245px, 1fr)); gap: 12px; }
+  .card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; }
+
+  /* Card styling + Shiny finishes */
+  .t-card {
+    background: linear-gradient(160deg, #1e293b, #0f172a);
+    border: 2px solid #475569;
+    border-radius: 12px;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.14s ease, box-shadow 0.14s ease;
+  }
+  .t-card:hover { transform: translateY(-3px); box-shadow: 0 8px 20px rgba(0,0,0,0.45); }
+  .t-card.f-Orc { border-color: #16a34a; }
+  .t-card.f-Goblin { border-color: #eab308; }
+  .t-card.f-Skeleton { border-color: #cbd5e1; }
+  .t-card.f-Zombie { border-color: #84cc16; }
+  .t-card.f-Dude { border-color: #38bdf8; }
+  .t-card.f-Phantom { border-color: #a855f7; }
+  .t-card.f-Item { border-color: #f472b6; }
+
+  .t-card.finish-foil::after,
+  .t-card.finish-holo::after,
+  .t-card.finish-gold::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-size: 200% 200%;
+    animation: shimmer 3.5s linear infinite;
+  }
+  .t-card.finish-foil::after {
+    background-image: linear-gradient(125deg, transparent 25%, rgba(148, 210, 255, 0.25) 50%, transparent 75%);
+  }
+  .t-card.finish-holo::after {
+    background-image: linear-gradient(125deg, rgba(255,0,128,0.16), rgba(0,255,255,0.2), rgba(255,255,0,0.16), rgba(168,85,247,0.2));
+  }
+  .t-card.finish-gold {
+    border-color: #fbbf24 !important;
+    box-shadow: 0 0 14px rgba(245, 158, 11, 0.35);
+  }
+  .t-card.finish-gold::after {
+    background-image: linear-gradient(125deg, transparent 20%, rgba(251, 191, 36, 0.36) 50%, transparent 80%);
+  }
+  @keyframes shimmer {
+    0% { background-position: 0% 50%; }
+    100% { background-position: 200% 50%; }
+  }
+
+  .c-top { display: flex; justify-content: space-between; align-items: center; font-size: 0.76rem; font-weight: 800; }
+  .tier-badge {
+    font-size: 0.65rem;
+    padding: 1px 6px;
+    border-radius: 999px;
+    font-weight: 800;
+    background: #0f172a;
+    border: 1px solid #334155;
+    color: #94a3b8;
+  }
+  .tier-badge.t2 { border-color: #f59e0b; color: #fbbf24; }
+  .c-art {
+    background: #0b1120;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    height: 114px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .c-name { font-weight: 800; font-size: 0.92rem; }
+  .c-meta { font-size: 0.74rem; color: var(--muted); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px; }
+  .c-skill { font-size: 0.74rem; background: #0f172a; border: 1px solid #293548; padding: 5px 7px; border-radius: 6px; color: #cbd5e1; }
+  .finish-tag {
+    position: absolute;
+    top: 34px;
+    right: 14px;
+    font-size: 0.66rem;
+    font-weight: 900;
+    padding: 2px 6px;
+    border-radius: 6px;
+    background: rgba(15, 23, 42, 0.88);
+    border: 1px solid #475569;
+  }
+
+  .filter-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  .filter-bar button.active { background: #2563eb; border-color: #60a5fa; }
+
+  /* Turn Banner & Arena */
+  .turn-banner {
+    padding: 9px 14px;
+    border-radius: 10px;
+    font-weight: 800;
+    font-size: 0.92rem;
+    margin-bottom: 12px;
+    text-align: center;
+    border: 1px solid var(--border);
+  }
+  .turn-banner.player { background: rgba(16, 185, 129, 0.16); border-color: #10b981; color: #6ee7b7; }
+  .turn-banner.enemy { background: rgba(239, 68, 68, 0.16); border-color: #ef4444; color: #fca5a5; }
+
+  .arena-board { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .fighter-slot {
+    background: #0b1120;
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    padding: 12px;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+  .fighter-slot.active-turn { border-color: #3b82f6; box-shadow: 0 0 14px rgba(59, 130, 246, 0.25); }
+  .hp-bar { height: 10px; background: #1e293b; border-radius: 999px; overflow: hidden; margin: 6px 0; }
+  .hp-fill { height: 100%; background: #10b981; transition: width 0.25s ease; }
+  .bench-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+  .mini-chip {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 5px 8px;
+    font-size: 0.75rem;
+  }
+  .hand-wrapper { position: relative; margin-top: 12px; }
+  .hand-lock-overlay {
+    position: absolute;
+    inset: -4px;
+    background: rgba(11, 17, 32, 0.82);
+    border: 1px solid #ef4444;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    color: #fca5a5;
+    font-size: 0.9rem;
+    z-index: 10;
+  }
+
+  /* 3.0s Power Charge Arena */
+  .charge-box {
+    background: #0b1120;
+    border: 2px solid #f59e0b;
+    border-radius: 12px;
+    padding: 12px;
+    margin-top: 12px;
+  }
+  .charge-field {
+    position: relative;
+    height: 165px;
+    background: radial-gradient(circle at center, #1e293b 0%, #090d16 100%);
+    border: 1px solid #334155;
+    border-radius: 10px;
+    margin-top: 8px;
+    overflow: hidden;
+  }
+  .power-target-btn {
+    position: absolute;
+    padding: 9px 14px;
+    background: linear-gradient(135deg, #f59e0b, #ea580c);
+    border: 2px solid #fef08a;
+    color: #fff;
+    font-weight: 900;
+    border-radius: 999px;
+    box-shadow: 0 0 14px rgba(245, 158, 11, 0.65);
+    animation: popIn 0.1s ease-out;
+  }
+  @keyframes popIn {
+    0% { transform: scale(0.6); }
+    100% { transform: scale(1); }
+  }
+
+  .battle-log {
+    background: #0b1120;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px;
+    max-height: 150px;
+    overflow-y: auto;
+    font-size: 0.82rem;
+    color: #cbd5e1;
+    margin-top: 12px;
+  }
+  .battle-log div { padding: 3px 0; border-bottom: 1px solid #1e293b; }
+
+  .toast {
+    position: fixed;
+    bottom: 16px;
+    right: 16px;
+    background: #1e293b;
+    border: 1px solid #3b82f6;
+    color: #fff;
+    padding: 10px 14px;
+    border-radius: 10px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    z-index: 60;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+  }
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(2, 6, 23, 0.82);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 50;
+    padding: 16px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-box {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    max-width: 540px;
+    width: 100%;
+    padding: 18px;
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+
+  @media (max-width: 780px) {
+    .layout { flex-direction: column; }
+    aside.sidebar { width: 100%; flex-direction: row; flex-wrap: wrap; border-right: none; border-bottom: 1px solid var(--border); }
+    .nav-btn { width: auto; flex: 1 1 auto; }
+    .arena-board { grid-template-columns: 1fr; }
+  }
+</style>
+<meta name="theme-color" content="#0b1120" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<link rel="manifest" href="./manifest.webmanifest" />
+<link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+</head>
+<body>
+
+<header>
+  <div class="brand">⚔️ BATTLE DUDES <span class="badge">78 CARDS</span></div>
+  <div class="hud">
+    <div class="pill">🪙 <span id="coinCount">0</span></div>
+    <div class="pill" id="autoSavePill" style="font-size:0.76rem;color:#6ee7b7;">✅ Auto-Saved</div>
+    <button id="openSaveModalBtn" class="primary">💾 Save / Load</button>
+    <button id="headerInfoBtn">ℹ️ Info</button>
+    <button id="musicToggleBtn">🎵 Music: On</button>
+    <button id="sfxToggleBtn">🔊 SFX: On</button>
+  </div>
+</header>
+
+<div class="layout">
+  <aside class="sidebar" id="sidebarNav">
+    <button class="nav-btn active" data-tab="arena"><span>🏟️ Battle Arena</span><span id="questBadge" class="quest-dot" style="display:none">!</span></button>
+    <button class="nav-btn" data-tab="online"><span>🌐 Online Play</span></button>
+    <button class="nav-btn" data-tab="packs"><span>📦 Open Packs</span></button>
+    <button class="nav-btn" data-tab="decks"><span>🃏 Decks (<span id="deckCountBadge">1</span>/4)</span></button>
+    <button class="nav-btn" data-tab="collection"><span>📚 Collection (<span id="colHeaderBadge">10</span>/78)</span></button>
+    <button class="nav-btn" data-tab="info"><span>ℹ️ Info & Chart</span></button>
+  </aside>
+
+  <main>
+    <!-- BATTLE ARENA -->
+    <section id="tab-arena" class="section active">
+      <div class="box" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+        <div>
+          <strong>Active Deck:</strong>
+          <select id="arenaDeckSelect" style="background:#0f172a;color:#fff;border:1px solid #475569;padding:6px 10px;border-radius:8px;font-weight:700;"></select>
+        </div>
+        <div style="font-size:0.82rem;color:var(--muted);">
+          Advantage (+20 DMG): 🪓 Orc &gt; 😎 Dude &gt; 💀 Skeleton &gt; 👻 Phantom &gt; 🧟 Zombie &gt; 💰 Goblin &gt; 🪓 Orc
+        </div>
+      </div>
+
+      <!-- DAILY QUESTS -->
+      <div class="box">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+          <h3>📜 Daily Quests</h3>
+          <button id="rerollQuestsBtn">🎲 New Quest Set (1/day)</button>
+        </div>
+        <div id="dailyQuestsList" class="grid"></div>
+      </div>
+
+      <!-- TRAINERS -->
+      <div id="trainerLobby">
+        <h2>⚔️ Solo Gym Trainers & Tier II Rematches</h2>
+        <p class="sub">Defeat any Gym Trainer on <strong>Tier I</strong> to unlock their tougher <strong>⭐ Tier II Rematch</strong> with upgraded Tier II fighters and higher coin payouts!</p>
+        <div id="trainerGrid" class="grid"></div>
+      </div>
+
+      <!-- ACTIVE BATTLE STAGE -->
+      <div id="battleStage" class="box" style="display:none;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+          <h3 id="battleHeader">Battle</h3>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <span class="pill" id="koScorePill">KOs: You 0 / 3 — Foe 0 / 3</span>
+            <button id="forfeitBtn" class="danger">🏳️ Forfeit</button>
+          </div>
+        </div>
+
+        <div id="turnBanner" class="turn-banner player">🟢 YOUR TURN — Play Cards, Swap, or Attack</div>
+
+        <div class="arena-board">
+          <div class="fighter-slot active-turn" id="playerSlot"></div>
+          <div class="fighter-slot" id="enemySlot"></div>
+        </div>
+
+        <div class="hand-wrapper">
+          <div id="handLockOverlay" class="hand-lock-overlay" style="display:none;">⏳ Opponent's Turn — Watch what they do!</div>
+          <div style="font-size:0.82rem;font-weight:700;margin-bottom:6px;">
+            Your Hand (📚 Draw Pile: <span id="drawPileCount">0</span> Cards Left):
+          </div>
+          <div id="battleHand" style="display:flex;gap:8px;flex-wrap:wrap;"></div>
+          <div id="battleActions" style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;"></div>
+        </div>
+
+        <!-- 3.0s POWER CHARGE BOX -->
+        <div id="powerChargeBox" class="charge-box" style="display:none;">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+            <strong style="color:#fbbf24;">⚡ POWER CHARGE! Click popping targets before time runs out!</strong>
+            <span class="pill" id="chargeStatsPill">Time: 3.0s | Charge: +0% (0/8 Hits)</span>
+          </div>
+          <div class="charge-field" id="chargeField"></div>
+        </div>
+
+        <div id="battleLog" class="battle-log"></div>
+      </div>
+    </section>
+
+    <!-- ONLINE PLAY -->
+    <section id="tab-online" class="section">
+      <h2>🌐 Online Room Codes (1v1 Battle & Card Trading)</h2>
+      <p class="sub">Create a DUDE-XXXX room code to share with a friend or invite Sparring Rival Kai to trade cards and battle 1v1.</p>
+      <div class="box" id="onlineLobbyBox">
+        <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;">
+          <button id="createRoomBtn" class="gold-btn">➕ Create Room & Get Code</button>
+          <span>— or —</span>
+          <input id="joinRoomInput" placeholder="DUDE-1234" maxlength="9" style="background:#0f172a;color:#fff;border:1px solid #475569;padding:8px 12px;border-radius:8px;text-transform:uppercase;" />
+          <button id="joinRoomBtn" class="primary">🚪 Join Friend's Room</button>
+        </div>
+      </div>
+      <div class="box" id="onlineActiveRoom" style="display:none;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+          <div>
+            <h3>Room Code: <span id="activeRoomCode" style="color:#fbbf24;">DUDE-0000</span></h3>
+            <p id="roomStatusText" style="font-size:0.85rem;color:var(--muted);">Waiting for opponent...</p>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button id="copyRoomBtn">📋 Copy Code</button>
+            <button id="inviteBotBtn" class="primary">🤖 Invite Sparring Rival</button>
+            <button id="leaveRoomBtn" class="danger">Leave Room</button>
+          </div>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;">
+          <button id="startOnlineBattleBtn" class="success">⚔️ Start 1v1 Battle (+250 🪙)</button>
+          <select id="onlineDeckSelect" style="background:#0f172a;color:#fff;border:1px solid #475569;padding:7px 10px;border-radius:8px;font-weight:700;"></select>
+        </div>
+        <div class="box" style="background:#0f172a;">
+          <h4>🤝 Live Card Trading</h4>
+          <p class="sub">Offer any card from your collection and swap with your room partner.</p>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:10px;">
+            <div>
+              <strong>Your Offer:</strong>
+              <select id="tradeOfferSelect" style="width:100%;margin-top:6px;background:#1e293b;color:#fff;border:1px solid #475569;padding:7px;border-radius:8px;"></select>
+            </div>
+            <div>
+              <strong>Partner's Offer:</strong>
+              <div id="partnerOfferBox" style="margin-top:6px;padding:8px;background:#1e293b;border:1px solid #334155;border-radius:8px;font-size:0.85rem;">No partner connected yet</div>
+            </div>
+          </div>
+          <button id="confirmTradeBtn" class="gold-btn">🔒 Lock In & Confirm Trade</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- OPEN PACKS -->
+    <section id="tab-packs" class="section">
+      <h2>📦 Faction Booster Packs (1,000 🪙 Each)</h2>
+      <p class="sub">Each standard pack gives 4 cards from that faction. <strong>Unit Odds:</strong> 78% Tier I • 17% ⭐ Tier II • 4% 👑 Tier I Boss • 1% ⭐👑 Tier II Boss. <strong>Finish Odds:</strong> 87.5% Std • 10% ✨ Foil • 2% 🌈 Holo • 0.5% 👑 Gold.</p>
+      <div id="packShopGrid" class="grid"></div>
+
+      <h2 style="margin-top:22px;color:#fbbf24;">🍀 Lucky Faction Packs (3,000 🪙 Each)</h2>
+      <p class="sub">Boosted odds for 4 cards of your chosen faction! <strong>Unit Odds:</strong> 62% Tier I • 27% ⭐ Tier II • 8% 👑 Tier I Boss • 3% ⭐👑 Tier II Boss. <strong>Finish Odds:</strong> 74% Std • 19% ✨ Foil • 5.5% 🌈 Holo • 1.5% 👑 Gold.</p>
+      <div id="luckyPackShopGrid" class="grid"></div>
+
+      <div id="packRevealBox" class="box" style="display:none;margin-top:14px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <h3 id="packRevealTitle">🎉 Pack Opened!</h3>
+          <button id="closeRevealBtn">Done</button>
+        </div>
+        <div id="packRevealCards" class="card-grid"></div>
+      </div>
+    </section>
+
+    <!-- DECK BUILDER -->
+    <section id="tab-decks" class="section">
+      <h2>🃏 Deck Builder (Up to 4 Saved Decks)</h2>
+      <p class="sub">Each deck holds 12 cards (max 2 copies of the same card). You can run both Tier I and Tier II fighters of the same class together (e.g. Orc Cleaver + Orc Berserker)!</p>
+      <div class="box">
+        <div id="deckSlotsBar" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;"></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;">
+          <input id="deckNameInput" placeholder="Deck Name" style="background:#0f172a;color:#fff;border:1px solid #475569;padding:7px 10px;border-radius:8px;font-weight:700;" />
+          <button id="saveDeckNameBtn" class="primary">Rename</button>
+          <button id="newDeckSlotBtn" class="success">➕ New Deck Slot</button>
+          <button id="deleteDeckSlotBtn" class="danger">🗑️ Delete Slot</button>
+        </div>
+        <div style="margin-bottom:8px;font-weight:700;">Current Deck (<span id="deckCardTotal">12</span>/12 Cards):</div>
+        <div id="currentDeckCards" class="card-grid" style="margin-bottom:16px;"></div>
+        <hr style="border-color:var(--border);margin:14px 0;" />
+        <div style="margin-bottom:8px;font-weight:700;">Add From Your Owned Collection:</div>
+        <div id="deckPoolFilters" class="filter-bar"></div>
+        <div id="deckOwnedPool" class="card-grid"></div>
+      </div>
+    </section>
+
+    <!-- COLLECTION -->
+    <section id="tab-collection" class="section">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px;">
+        <div>
+          <h2>📚 Card Collection (78 Total Cards)</h2>
+          <p class="sub" id="collectionStatsText">Owned cards & shiny variants</p>
+        </div>
+        <button id="openResetModalBtn" class="danger">🔄 Reset Progress (0 🪙)</button>
+      </div>
+      <div id="collectionFactionFilters" class="filter-bar"></div>
+      <div id="collectionClassFilters" class="filter-bar"></div>
+      <div id="collectionTierFilters" class="filter-bar"></div>
+      <div id="collectionFinishFilters" class="filter-bar"></div>
+      <div id="collectionGrid" class="card-grid"></div>
+    </section>
+
+    <!-- INFO & CHART -->
+    <section id="tab-info" class="section">
+      <h2>ℹ️ Faction Advantage Circle & Battle Guide</h2>
+      <p class="sub">Having a Faction Advantage grants <strong>+20 Bonus DMG</strong> on every attack! Each faction features 12 unique fighters across 6 classes.</p>
+      <div class="box" style="display:flex;flex-wrap:wrap;gap:20px;align-items:center;justify-content:space-around;">
+        <div>
+          <svg width="320" height="320" viewBox="0 0 320 320">
+            <defs>
+              <marker id="arrowGold" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+                <path d="M0,0 L0,6 L7,3 z" fill="#f59e0b" />
+              </marker>
+            </defs>
+            <circle cx="160" cy="160" r="112" fill="none" stroke="#334155" stroke-width="2" stroke-dasharray="5 5"/>
+            <line x1="186" y1="50" x2="244" y2="83" stroke="#f59e0b" stroke-width="3" marker-end="url(#arrowGold)"/>
+            <line x1="268" y1="128" x2="268" y2="190" stroke="#f59e0b" stroke-width="3" marker-end="url(#arrowGold)"/>
+            <line x1="244" y1="236" x2="186" y2="269" stroke="#f59e0b" stroke-width="3" marker-end="url(#arrowGold)"/>
+            <line x1="134" y1="269" x2="76" y2="236" stroke="#f59e0b" stroke-width="3" marker-end="url(#arrowGold)"/>
+            <line x1="52" y1="190" x2="52" y2="128" stroke="#f59e0b" stroke-width="3" marker-end="url(#arrowGold)"/>
+            <line x1="76" y1="83" x2="134" y2="50" stroke="#f59e0b" stroke-width="3" marker-end="url(#arrowGold)"/>
+
+            <g transform="translate(160,36)"><circle r="26" fill="#14532d" stroke="#22c55e" stroke-width="2.5"/><text y="5" text-anchor="middle" fill="#fff" font-size="12" font-weight="800">🪓 Orc</text></g>
+            <g transform="translate(268,98)"><circle r="26" fill="#0c4a6e" stroke="#38bdf8" stroke-width="2.5"/><text y="5" text-anchor="middle" fill="#fff" font-size="12" font-weight="800">😎 Dude</text></g>
+            <g transform="translate(268,222)"><circle r="26" fill="#1e293b" stroke="#cbd5e1" stroke-width="2.5"/><text y="5" text-anchor="middle" fill="#fff" font-size="11" font-weight="800">💀 Skel</text></g>
+            <g transform="translate(160,284)"><circle r="26" fill="#3b0764" stroke="#a855f7" stroke-width="2.5"/><text y="5" text-anchor="middle" fill="#fff" font-size="11" font-weight="800">👻 Phant</text></g>
+            <g transform="translate(52,222)"><circle r="26" fill="#365314" stroke="#84cc16" stroke-width="2.5"/><text y="5" text-anchor="middle" fill="#fff" font-size="11" font-weight="800">🧟 Zomb</text></g>
+            <g transform="translate(52,98)"><circle r="26" fill="#713f12" stroke="#eab308" stroke-width="2.5"/><text y="5" text-anchor="middle" fill="#fff" font-size="11" font-weight="800">💰 Gobl</text></g>
+            <text x="160" y="156" text-anchor="middle" fill="#fbbf24" font-size="12" font-weight="900">+20 DMG</text>
+            <text x="160" y="172" text-anchor="middle" fill="#94a3b8" font-size="10">Follow Arrows</text>
+          </svg>
+        </div>
+        <div style="flex:1;min-width:260px;display:flex;flex-direction:column;gap:8px;font-size:0.86rem;">
+          <div class="box" style="margin:0;background:#0f172a;"><strong>🪓 Orc</strong> beats <strong>😎 Dude</strong> (+20 DMG) • Weak to 💰 Goblin</div>
+          <div class="box" style="margin:0;background:#0f172a;"><strong>😎 Dude</strong> beats <strong>💀 Skeleton</strong> (+20 DMG) • Weak to 🪓 Orc</div>
+          <div class="box" style="margin:0;background:#0f172a;"><strong>💀 Skeleton</strong> beats <strong>👻 Phantom</strong> (+20 DMG) • Weak to 😎 Dude</div>
+          <div class="box" style="margin:0;background:#0f172a;"><strong>👻 Phantom</strong> beats <strong>🧟 Zombie</strong> (+20 DMG) • Weak to 💀 Skeleton</div>
+          <div class="box" style="margin:0;background:#0f172a;"><strong>🧟 Zombie</strong> beats <strong>💰 Goblin</strong> (+20 DMG) • Weak to 👻 Phantom</div>
+          <div class="box" style="margin:0;background:#0f172a;"><strong>💰 Goblin</strong> beats <strong>🪓 Orc</strong> (+20 DMG) • Weak to 🧟 Zombie</div>
+        </div>
+      </div>
+      <div class="grid">
+        <div class="box" style="margin:0;"><strong>⚡ 3.0s Power Charge Box:</strong> Tap up to 8 popping targets when attacking for <strong>+10% DMG per hit</strong> (up to +80% DMG!).</div>
+        <div class="box" style="margin:0;"><strong>💨 Speedster Evasion:</strong> Speedsters have a built-in dodge chance when targeted in the Active slot—<strong>25% Dodge</strong> (Tier I) or <strong>30% Dodge</strong> (Tier II) to evade all damage!</div>
+        <div class="box" style="margin:0;"><strong>🔮 Bench Supports:</strong> Stay permanently on your Bench and heal your Active Dude every turn (<strong>+20% max HP</strong> same faction, <strong>+10%</strong> other factions).</div>
+        <div class="box" style="margin:0;"><strong>⭐ Tier II Gym Rematches:</strong> Defeat any Gym Trainer once to unlock their Tier II Rematch deck with tougher Tier II fighters and higher coin payouts!</div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- 3-METHOD SAVE & BACKUP MODAL -->
+<div id="saveModal" class="modal-backdrop">
+  <div class="modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <h3>💾 Save & Backup Manager (3 Safeguards)</h3>
+      <button id="closeSaveModalBtn">✕</button>
+    </div>
+    <div class="box" style="background:#0f172a;margin-bottom:10px;">
+      <strong>1️⃣ Browser Auto-Save:</strong>
+      <p style="font-size:0.8rem;color:var(--muted);margin:4px 0 8px;">Automatically saves after every battle, pack opening, trade, or deck change.</p>
+      <button id="manualQuickSaveBtn" class="success">⚡ Quick Save Now</button>
+    </div>
+    <div class="box" style="background:#0f172a;margin-bottom:10px;">
+      <strong>2️⃣ Save File Download & Upload (.json):</strong>
+      <p style="font-size:0.8rem;color:var(--muted);margin:4px 0 8px;">Download a physical backup file to your computer or upload one to restore.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+        <button id="downloadSaveFileBtn" class="primary">⬇️ Download .json Save File</button>
+        <label style="background:var(--panel);border:1px solid var(--border);padding:7px 12px;border-radius:8px;font-size:0.85rem;font-weight:700;cursor:pointer;">
+          ⬆️ Upload .json File <input type="file" id="uploadSaveFileInput" accept=".json" style="display:none;" />
+        </label>
+      </div>
+    </div>
+    <div class="box" style="background:#0f172a;margin-bottom:0;">
+      <strong>3️⃣ Safeguard Save Code (Copy / Paste):</strong>
+      <p style="font-size:0.8rem;color:var(--muted);margin:4px 0 8px;">Copy your portable <code>DUDESAVE1:...</code> code or paste a code below to restore.</p>
+      <textarea id="saveCodeBox" rows="3" placeholder="Click 'Generate Save Code' or paste DUDESAVE1:... here" style="width:100%;background:#1e293b;color:#f8fafc;border:1px solid #475569;border-radius:8px;padding:8px;font-family:monospace;font-size:0.76rem;margin-bottom:8px;"></textarea>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button id="exportSaveCodeBtn" class="gold-btn">📋 Generate & Copy Save Code</button>
+        <button id="importSaveCodeBtn" class="success">📥 Load From Save Code</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- RESET MODAL -->
+<div id="resetModal" class="modal-backdrop">
+  <div class="modal-box">
+    <h3 style="margin-bottom:8px;">🔄 Reset Game Progress?</h3>
+    <p style="font-size:0.88rem;color:var(--muted);margin-bottom:14px;">This resets your coins to 0 🪙, keeps only your 1 Starter Deck and its 12 cards, resets defeated trainer rematches, and resets Daily Quests.</p>
+    <div style="display:flex;justify-content:flex-end;gap:8px;">
+      <button id="cancelResetBtn">Cancel</button>
+      <button id="confirmResetBtn" class="danger">Yes, Reset to 0 🪙</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const FACTIONS = ["Orc", "Goblin", "Skeleton", "Zombie", "Dude", "Phantom"];
+  const FACTION_ICONS = { Orc: "🪓", Goblin: "💰", Skeleton: "💀", Zombie: "🧟", Dude: "😎", Phantom: "👻", Item: "🧪" };
+  const ADVANTAGE = { Orc: "Dude", Dude: "Skeleton", Skeleton: "Phantom", Phantom: "Zombie", Zombie: "Goblin", Goblin: "Orc" };
+  const CLASSES = ["Defender", "Attacker", "Balanced", "Speedster", "Support", "Boss"];
+  const CLASS_ICONS = { Defender: "🛡️", Attacker: "⚔️", Balanced: "⚖️", Speedster: "⚡", Support: "🔮", Boss: "👑", Item: "🧪" };
+  const FINISHES = ["standard", "foil", "holo", "gold"];
+  const FINISH_LABELS = { standard: "Standard", foil: "✨ Foil", holo: "🌈 Holo", gold: "👑 Gold" };
+
+  // 78 TOTAL CARDS: 6 Factions x 12 Fighters (6 Tier I + 6 Tier II) + 6 Tactical Items
+  const CARDS = [
+    // ================= ORC (12) =================
+    { id: "orc_def", tier: 1, name: "Orc Shieldwall", faction: "Orc", cls: "Defender", hp: 130, atk: ["Iron Bash", 30, "guard"] },
+    { id: "orc_def2", tier: 2, name: "Orc Ironclad", faction: "Orc", cls: "Defender", hp: 145, atk: ["Fortress Slam", 35, "guard"] },
+    { id: "orc_atk", tier: 1, name: "Orc Cleaver", faction: "Orc", cls: "Attacker", hp: 75, atk: ["Heavy Chop", 55, "none"] },
+    { id: "orc_atk2", tier: 2, name: "Orc Berserker", faction: "Orc", cls: "Attacker", hp: 80, atk: ["Bloodrage Cleave", 65, "none"] },
+    { id: "orc_bal", tier: 1, name: "Orc Bruiser", faction: "Orc", cls: "Balanced", hp: 100, atk: ["Club Smash", 40, "none"] },
+    { id: "orc_bal2", tier: 2, name: "Orc Chieftain", faction: "Orc", cls: "Balanced", hp: 110, atk: ["War Cry Strike", 45, "heal10"] },
+    { id: "orc_spd", tier: 1, name: "Orc Wolf Rider", faction: "Orc", cls: "Speedster", hp: 80, evade: 25, atk: ["Feral Lunge", 40, "rush"] },
+    { id: "orc_spd2", tier: 2, name: "Orc Boar Charger", faction: "Orc", cls: "Speedster", hp: 85, evade: 30, atk: ["Tusk Blitz", 45, "rush"] },
+    { id: "orc_sup", tier: 1, name: "Orc Shaman", faction: "Orc", cls: "Support", hp: 85, atk: ["Spirit Bolt", 30, "heal15"] },
+    { id: "orc_sup2", tier: 2, name: "Orc Witch-Caller", faction: "Orc", cls: "Support", hp: 95, atk: ["Totem Pulse", 35, "heal20"] },
+    { id: "orc_boss", tier: 1, name: "Orc Warlord", faction: "Orc", cls: "Boss", hp: 150, atk: ["Cataclysm Axe", 70, "none"] },
+    { id: "orc_boss2", tier: 2, name: "Orc Doombringer", faction: "Orc", cls: "Boss", hp: 165, atk: ["Worldbreaker", 75, "none"] },
+
+    // ================= GOBLIN (12) =================
+    { id: "gob_def", tier: 1, name: "Goblin Lid-Guard", faction: "Goblin", cls: "Defender", hp: 115, atk: ["Pot Clang", 30, "guard"] },
+    { id: "gob_def2", tier: 2, name: "Goblin Vault-Tank", faction: "Goblin", cls: "Defender", hp: 130, atk: ["Gold Barricade", 35, "guard"] },
+    { id: "gob_atk", tier: 1, name: "Goblin Stabber", faction: "Goblin", cls: "Attacker", hp: 65, atk: ["Twin Shivs", 55, "none"] },
+    { id: "gob_atk2", tier: 2, name: "Goblin Cutthroat", faction: "Goblin", cls: "Attacker", hp: 70, atk: ["Backstab Flurry", 62, "none"] },
+    { id: "gob_bal", tier: 1, name: "Goblin Sneak", faction: "Goblin", cls: "Balanced", hp: 90, atk: ["Slingshot", 40, "none"] },
+    { id: "gob_bal2", tier: 2, name: "Goblin Bomber", faction: "Goblin", cls: "Balanced", hp: 95, atk: ["Spark Barrel", 48, "none"] },
+    { id: "gob_spd", tier: 1, name: "Goblin Rocketeer", faction: "Goblin", cls: "Speedster", hp: 70, evade: 25, atk: ["Fuse Dash", 40, "rush"] },
+    { id: "gob_spd2", tier: 2, name: "Goblin Glider", faction: "Goblin", cls: "Speedster", hp: 75, evade: 30, atk: ["Sky Dive", 45, "rush"] },
+    { id: "gob_sup", tier: 1, name: "Goblin Alchemist", faction: "Goblin", cls: "Support", hp: 80, atk: ["Vial Splash", 30, "heal15"] },
+    { id: "gob_sup2", tier: 2, name: "Goblin Tinkerer", faction: "Goblin", cls: "Support", hp: 90, atk: ["Elixir Spray", 35, "heal20"] },
+    { id: "gob_boss", tier: 1, name: "Goblin King", faction: "Goblin", cls: "Boss", hp: 135, atk: ["Golden Avalanche", 68, "none"] },
+    { id: "gob_boss2", tier: 2, name: "Goblin Mogul", faction: "Goblin", cls: "Boss", hp: 150, atk: ["Treasure Crush", 74, "none"] },
+
+    // ================= SKELETON (12) =================
+    { id: "skl_def", tier: 1, name: "Bone Phalanx", faction: "Skeleton", cls: "Defender", hp: 125, atk: ["Rib Block", 30, "guard"] },
+    { id: "skl_def2", tier: 2, name: "Crypt Warden", faction: "Skeleton", cls: "Defender", hp: 140, atk: ["Tomb Bulwark", 35, "guard"] },
+    { id: "skl_atk", tier: 1, name: "Grim Reaper", faction: "Skeleton", cls: "Attacker", hp: 70, atk: ["Doom Scythe", 58, "none"] },
+    { id: "skl_atk2", tier: 2, name: "Bone Executioner", faction: "Skeleton", cls: "Attacker", hp: 75, atk: ["Skull Cleaver", 65, "none"] },
+    { id: "skl_bal", tier: 1, name: "Skull Archer", faction: "Skeleton", cls: "Balanced", hp: 95, atk: ["Bone Arrow", 40, "none"] },
+    { id: "skl_bal2", tier: 2, name: "Skeleton Knight", faction: "Skeleton", cls: "Balanced", hp: 105, atk: ["Cursed Blade", 46, "none"] },
+    { id: "skl_spd", tier: 1, name: "Skeleton Ninja", faction: "Skeleton", cls: "Speedster", hp: 75, evade: 25, atk: ["Shadow Kunai", 40, "rush"] },
+    { id: "skl_spd2", tier: 2, name: "Dread Stalker", faction: "Skeleton", cls: "Speedster", hp: 80, evade: 30, atk: ["Rattle Rush", 45, "rush"] },
+    { id: "skl_sup", tier: 1, name: "Skeleton Lich", faction: "Skeleton", cls: "Support", hp: 85, atk: ["Necro Drain", 30, "heal15"] },
+    { id: "skl_sup2", tier: 2, name: "Bone Oracle", faction: "Skeleton", cls: "Support", hp: 95, atk: ["Soul Mending", 35, "heal20"] },
+    { id: "skl_boss", tier: 1, name: "Bone Emperor", faction: "Skeleton", cls: "Boss", hp: 145, atk: ["Catacomb Wrath", 70, "none"] },
+    { id: "skl_boss2", tier: 2, name: "Lich Sovereign", faction: "Skeleton", cls: "Boss", hp: 160, atk: ["Deathly Decree", 75, "none"] },
+
+    // ================= ZOMBIE (12) =================
+    { id: "zom_def", tier: 1, name: "Zombie Barricade", faction: "Zombie", cls: "Defender", hp: 135, atk: ["Door Slam", 30, "guard"] },
+    { id: "zom_def2", tier: 2, name: "Zombie Juggernaut", faction: "Zombie", cls: "Defender", hp: 150, atk: ["Iron Cage", 34, "guard"] },
+    { id: "zom_atk", tier: 1, name: "Zombie Ravager", faction: "Zombie", cls: "Attacker", hp: 75, atk: ["Frenzy Claw", 55, "none"] },
+    { id: "zom_atk2", tier: 2, name: "Zombie Butcher", faction: "Zombie", cls: "Attacker", hp: 82, atk: ["Meat Hook", 64, "none"] },
+    { id: "zom_bal", tier: 1, name: "Zombie Walker", faction: "Zombie", cls: "Balanced", hp: 105, atk: ["Grave Grip", 40, "none"] },
+    { id: "zom_bal2", tier: 2, name: "Zombie Hazmat", faction: "Zombie", cls: "Balanced", hp: 112, atk: ["Sludge Toss", 46, "none"] },
+    { id: "zom_spd", tier: 1, name: "Zombie Sprinter", faction: "Zombie", cls: "Speedster", hp: 75, evade: 25, atk: ["Sudden Pounce", 40, "rush"] },
+    { id: "zom_spd2", tier: 2, name: "Zombie Leaper", faction: "Zombie", cls: "Speedster", hp: 80, evade: 30, atk: ["Outbreak Lunge", 45, "rush"] },
+    { id: "zom_sup", tier: 1, name: "Zombie Witch Doc", faction: "Zombie", cls: "Support", hp: 85, atk: ["Hex Brew", 30, "heal15"] },
+    { id: "zom_sup2", tier: 2, name: "Plague Chemist", faction: "Zombie", cls: "Support", hp: 95, atk: ["Bio Tonic", 35, "heal20"] },
+    { id: "zom_boss", tier: 1, name: "Zombie Overlord", faction: "Zombie", cls: "Boss", hp: 155, atk: ["Apocalypse Roar", 70, "none"] },
+    { id: "zom_boss2", tier: 2, name: "Mutation Titan", faction: "Zombie", cls: "Boss", hp: 170, atk: ["Colossus Slam", 75, "none"] },
+
+    // ================= DUDE (12) =================
+    { id: "dud_def", tier: 1, name: "Dude Riot Cop", faction: "Dude", cls: "Defender", hp: 125, atk: ["Riot Shield", 30, "guard"] },
+    { id: "dud_def2", tier: 2, name: "Dude Goalie", faction: "Dude", cls: "Defender", hp: 138, atk: ["Pad Block", 35, "guard"] },
+    { id: "dud_atk", tier: 1, name: "Dude Slugger", faction: "Dude", cls: "Attacker", hp: 75, atk: ["Home Run", 56, "none"] },
+    { id: "dud_atk2", tier: 2, name: "Dude Boxer", faction: "Dude", cls: "Attacker", hp: 80, atk: ["Haymaker KO", 64, "none"] },
+    { id: "dud_bal", tier: 1, name: "Dude Guy", faction: "Dude", cls: "Balanced", hp: 100, atk: ["Super Kick", 40, "none"] },
+    { id: "dud_bal2", tier: 2, name: "Dude Surfer", faction: "Dude", cls: "Balanced", hp: 108, atk: ["Tidal Crash", 46, "heal10"] },
+    { id: "dud_spd", tier: 1, name: "Dude Skater", faction: "Dude", cls: "Speedster", hp: 75, evade: 25, atk: ["Kickflip Hit", 40, "rush"] },
+    { id: "dud_spd2", tier: 2, name: "Dude Biker", faction: "Dude", cls: "Speedster", hp: 80, evade: 30, atk: ["Turbo Wheelie", 46, "rush"] },
+    { id: "dud_sup", tier: 1, name: "Dude DJ", faction: "Dude", cls: "Support", hp: 85, atk: ["Bass Drop", 30, "heal15"] },
+    { id: "dud_sup2", tier: 2, name: "Dude Chef", faction: "Dude", cls: "Support", hp: 95, atk: ["Spicy Feast", 35, "heal20"] },
+    { id: "dud_boss", tier: 1, name: "Mega Chad", faction: "Dude", cls: "Boss", hp: 145, atk: ["Ultra Bro Fist", 70, "none"] },
+    { id: "dud_boss2", tier: 2, name: "Giga Legend", faction: "Dude", cls: "Boss", hp: 160, atk: ["Supreme Flex", 75, "none"] },
+
+    // ================= PHANTOM (12) =================
+    { id: "pha_def", tier: 1, name: "Phantom Wraith", faction: "Phantom", cls: "Defender", hp: 125, atk: ["Spectral Wall", 30, "guard"] },
+    { id: "pha_def2", tier: 2, name: "Phantom Sentinel", faction: "Phantom", cls: "Defender", hp: 140, atk: ["Astral Aegis", 35, "guard"] },
+    { id: "pha_atk", tier: 1, name: "Phantom Reaper", faction: "Phantom", cls: "Attacker", hp: 70, atk: ["Void Slash", 58, "none"] },
+    { id: "pha_atk2", tier: 2, name: "Phantom Stalker", faction: "Phantom", cls: "Attacker", hp: 76, atk: ["Nightmare Rend", 65, "none"] },
+    { id: "pha_bal", tier: 1, name: "Phantom Shade", faction: "Phantom", cls: "Balanced", hp: 95, atk: ["Shadow Bolt", 40, "heal10"] },
+    { id: "pha_bal2", tier: 2, name: "Phantom Mirage", faction: "Phantom", cls: "Balanced", hp: 105, atk: ["Illusion Strike", 46, "none"] },
+    { id: "pha_spd", tier: 1, name: "Phantom Poltergeist", faction: "Phantom", cls: "Speedster", hp: 75, evade: 25, atk: ["Phase Dash", 40, "rush"] },
+    { id: "pha_spd2", tier: 2, name: "Phantom Will-o-Wisp", faction: "Phantom", cls: "Speedster", hp: 80, evade: 30, atk: ["Ectoplasm Blitz", 46, "rush"] },
+    { id: "pha_sup", tier: 1, name: "Phantom Banshee", faction: "Phantom", cls: "Support", hp: 85, atk: ["Ethereal Chant", 30, "heal15"] },
+    { id: "pha_sup2", tier: 2, name: "Phantom Medium", faction: "Phantom", cls: "Support", hp: 95, atk: ["Spirit Siphon", 35, "heal20"] },
+    { id: "pha_boss", tier: 1, name: "Phantom King", faction: "Phantom", cls: "Boss", hp: 150, atk: ["Abyssal Eclipse", 70, "none"] },
+    { id: "pha_boss2", tier: 2, name: "Phantom Archon", faction: "Phantom", cls: "Boss", hp: 165, atk: ["Void Cataclysm", 75, "none"] },
+
+    // ================= ITEMS (6) =================
+    { id: "itm_pot", tier: 1, name: "Health Potion", faction: "Item", cls: "Item", effect: "heal40", desc: "Restore 40 HP to your Active Dude." },
+    { id: "itm_shd", tier: 1, name: "Iron Buckler", faction: "Item", cls: "Item", effect: "guard20", desc: "Reduce next incoming damage by 20." },
+    { id: "itm_whe", tier: 1, name: "Whetstone", faction: "Item", cls: "Item", effect: "boost20", desc: "+20 DMG on your next attack." },
+    { id: "itm_ene", tier: 1, name: "Energy Drink", faction: "Item", cls: "Item", effect: "draw2", desc: "Draw 2 cards from your Draw Pile." },
+    { id: "itm_clk", tier: 2, name: "Phantom Cloak", faction: "Item", cls: "Item", effect: "cloak25", desc: "+25 Guard & reflect 10 DMG when hit." },
+    { id: "itm_lan", tier: 2, name: "Soul Lantern", faction: "Item", cls: "Item", effect: "lantern", desc: "Heal +25 HP & gain +15 DMG on next hit." }
+  ];
+
+  const CARD_MAP = Object.fromEntries(CARDS.map(c => [c.id, c]));
+
+  const STARTER_DECK_IDS = [
+    "dud_bal", "dud_bal", "dud_def", "dud_atk",
+    "orc_bal", "gob_bal", "skl_bal", "zom_bal",
+    "itm_pot", "itm_pot", "itm_shd", "itm_whe"
+  ];
+
+  // 6 GYM TRAINERS WITH TIER I & UNLOCKABLE TIER II REMATCH DECKS + BALANCED COIN PAYOUTS
+  const TRAINERS = [
+    {
+      id: "toby",
+      name: "Rookie Toby",
+      title: "Starter Challenger",
+      reward1: 225,
+      reward2: 350,
+      deck1: ["dud_bal","dud_bal","dud_def","dud_spd","gob_bal","gob_def","orc_bal","skl_bal","itm_pot","itm_pot","itm_shd","itm_whe"],
+      deck2: ["dud_bal2","dud_bal2","dud_def2","dud_spd2","gob_bal2","gob_def2","orc_bal2","skl_bal2","itm_pot","itm_shd","itm_whe","itm_ene"]
+    },
+    {
+      id: "jax",
+      name: "⚡ Blitz Jax",
+      title: "Speedster Sprinter",
+      reward1: 275,
+      reward2: 425,
+      deck1: ["dud_spd","dud_spd","gob_spd","orc_spd","skl_spd","zom_spd","pha_spd","dud_atk","itm_whe","itm_whe","itm_ene","itm_ene"],
+      deck2: ["dud_spd2","dud_spd2","gob_spd2","orc_spd2","skl_spd2","zom_spd2","pha_spd2","dud_atk2","itm_whe","itm_lan","itm_ene","itm_ene"]
+    },
+    {
+      id: "grizz",
+      name: "Goblin King Grizz",
+      title: "Gold Hoarder",
+      reward1: 325,
+      reward2: 500,
+      deck1: ["gob_def","gob_def","gob_atk","gob_bal","gob_spd","gob_sup","gob_boss","orc_atk","itm_pot","itm_whe","itm_ene","itm_shd"],
+      deck2: ["gob_def2","gob_def2","gob_atk2","gob_bal2","gob_spd2","gob_sup2","gob_boss2","orc_atk2","itm_pot","itm_whe","itm_ene","itm_shd"]
+    },
+    {
+      id: "vex",
+      name: "Necromancer Vex",
+      title: "Crypt Master",
+      reward1: 375,
+      reward2: 575,
+      deck1: ["skl_def","skl_atk","skl_sup","skl_boss","zom_def","zom_atk","zom_sup","zom_boss","itm_pot","itm_shd","itm_whe","itm_ene"],
+      deck2: ["skl_def2","skl_atk2","skl_sup2","skl_boss2","zom_def2","zom_atk2","zom_sup2","zom_boss2","itm_pot","itm_clk","itm_lan","itm_ene"]
+    },
+    {
+      id: "malakor",
+      name: "Phantom Lord Malakor",
+      title: "Spectral Sovereign",
+      reward1: 450,
+      reward2: 675,
+      deck1: ["pha_def","pha_def","pha_atk","pha_bal","pha_spd","pha_sup","pha_boss","skl_sup","itm_clk","itm_lan","itm_pot","itm_ene"],
+      deck2: ["pha_def2","pha_def2","pha_atk2","pha_bal2","pha_spd2","pha_sup2","pha_boss2","skl_sup2","itm_clk","itm_lan","itm_pot","itm_ene"]
+    },
+    {
+      id: "nova",
+      name: "Grandmaster Nova",
+      title: "Arena Champion",
+      reward1: 550,
+      reward2: 800,
+      deck1: ["orc_boss","gob_boss","skl_boss","zom_boss","dud_boss","pha_boss","orc_sup","pha_sup","itm_clk","itm_lan","itm_pot","itm_ene"],
+      deck2: ["orc_boss2","gob_boss2","skl_boss2","zom_boss2","dud_boss2","pha_boss2","orc_sup2","pha_sup2","itm_clk","itm_lan","itm_pot","itm_ene"]
+    }
+  ];
+
+  const QUEST_POOL = [
+    { id: "q_toby", label: "Defeat Rookie Toby", type: "trainer", targetId: "toby", goal: 1, reward: 175 },
+    { id: "q_jax", label: "Defeat ⚡ Blitz Jax", type: "trainer", targetId: "jax", goal: 1, reward: 200 },
+    { id: "q_grizz", label: "Defeat Goblin King Grizz", type: "trainer", targetId: "grizz", goal: 1, reward: 225 },
+    { id: "q_vex", label: "Defeat Necromancer Vex", type: "trainer", targetId: "vex", goal: 1, reward: 275 },
+    { id: "q_malakor", label: "Defeat Phantom Lord Malakor", type: "trainer", targetId: "malakor", goal: 1, reward: 325 },
+    { id: "q_kos", label: "Score 6 Knockouts in Battle", type: "ko", goal: 6, reward: 225 },
+    { id: "q_wins", label: "Win 2 Battles", type: "win", goal: 2, reward: 250 },
+    { id: "q_items", label: "Use 3 Item Cards in Battle", type: "item", goal: 3, reward: 175 },
+    { id: "q_online", label: "Play 1 Online Room Battle", type: "online_battle", goal: 1, reward: 275 },
+    { id: "q_trade", label: "Complete 1 Card Trade", type: "trade", goal: 1, reward: 200 }
+  ];
+
+  function buildCardSVG(card) {
+    const colors = { Orc: "#22c55e", Goblin: "#eab308", Skeleton: "#e2e8f0", Zombie: "#84cc16", Dude: "#38bdf8", Phantom: "#a855f7", Item: "#f472b6" };
+    const c = colors[card.faction] || "#38bdf8";
+    const isT2 = card.tier === 2;
+
+    if (card.faction === "Item") {
+      return `<svg width="98" height="98" viewBox="0 0 90 90">
+        <circle cx="45" cy="45" r="34" fill="#1e293b" stroke="${c}" stroke-width="2.5"/>
+        ${isT2 ? `<circle cx="45" cy="45" r="39" fill="none" stroke="#fbbf24" stroke-width="1.4" stroke-dasharray="4 3"/>` : ""}
+        <rect x="36" y="16" width="18" height="9" rx="2" fill="#cbd5e1" stroke="#0f172a" stroke-width="1.2"/>
+        <rect x="39" y="12" width="12" height="5" rx="1.5" fill="#92400e"/>
+        <path d="M30 30 L60 30 L65 64 Q65 72 56 72 L34 72 Q25 72 25 64 Z" fill="${c}" opacity="0.9" stroke="#fff" stroke-width="1.2"/>
+        <path d="M31 46 Q45 41 59 46 L62 64 Q62 69 56 69 L34 69 Q28 69 28 64 Z" fill="#fff" opacity="0.22"/>
+        <circle cx="38" cy="52" r="4.5" fill="#fff" opacity="0.65"/>
+        <circle cx="51" cy="59" r="2.8" fill="#fff" opacity="0.5"/>
+      </svg>`;
+    }
+
+    const bgScenery = card.faction === "Orc"
+      ? `<polygon points="8,84 22,56 36,84" fill="#14532d" opacity="0.55"/><polygon points="56,84 72,52 84,84" fill="#14532d" opacity="0.55"/>`
+      : card.faction === "Goblin"
+      ? `<circle cx="20" cy="76" r="6" fill="#ca8a04" opacity="0.45"/><circle cx="70" cy="76" r="7" fill="#ca8a04" opacity="0.45"/><circle cx="63" cy="79" r="5" fill="#facc15" opacity="0.45"/>`
+      : card.faction === "Skeleton"
+      ? `<rect x="14" y="62" width="10" height="22" rx="4" fill="#334155" opacity="0.6"/><rect x="66" y="60" width="11" height="24" rx="4" fill="#334155" opacity="0.6"/>`
+      : card.faction === "Zombie"
+      ? `<path d="M12 84 L12 68 M18 84 L18 72 M72 84 L72 66 M78 84 L78 71" stroke="#4d7c0f" stroke-width="3" opacity="0.55"/>`
+      : card.faction === "Phantom"
+      ? `<circle cx="20" cy="30" r="3" fill="#e879f9" opacity="0.45"/><circle cx="72" cy="26" r="2.5" fill="#c084fc" opacity="0.5"/><circle cx="18" cy="64" r="2" fill="#e879f9" opacity="0.4"/>`
+      : `<line x1="10" y1="82" x2="80" y2="82" stroke="#0284c7" stroke-width="3" opacity="0.45"/>`;
+
+    const aura = isT2
+      ? `<circle cx="45" cy="48" r="39" fill="none" stroke="#fbbf24" stroke-width="1.4" stroke-dasharray="5 3" opacity="0.8"/>`
+      : "";
+
+    const bossCape = card.cls === "Boss"
+      ? `<path d="M31 37 L20 76 L70 76 L59 37 Z" fill="${isT2 ? "#b91c1c" : "#4c1d95"}" opacity="0.85"/>`
+      : "";
+
+    const face = card.faction === "Orc"
+      ? `<line x1="37" y1="19" x2="43" y2="21.5" stroke="#0f172a" stroke-width="2.2"/><line x1="53" y1="19" x2="47" y2="21.5" stroke="#0f172a" stroke-width="2.2"/>
+         <circle cx="40.5" cy="23" r="1.4" fill="#fef08a"/><circle cx="49.5" cy="23" r="1.4" fill="#fef08a"/>
+         <polygon points="38.5,31 40.5,25.5 42.5,31" fill="#fff"/><polygon points="47.5,31 49.5,25.5 51.5,31" fill="#fff"/>`
+      : card.faction === "Goblin"
+      ? `<polygon points="33,22 23,17 34,27" fill="${c}" stroke="#0f172a" stroke-width="1"/><polygon points="57,22 67,17 56,27" fill="${c}" stroke="#0f172a" stroke-width="1"/>
+         <circle cx="41" cy="22" r="2.1" fill="#ef4444"/><circle cx="49" cy="22" r="2.1" fill="#ef4444"/>
+         <path d="M39 28 L42 30 L45 28 L48 30 L51 28" stroke="#0f172a" stroke-width="1.5" fill="none"/>`
+      : card.faction === "Skeleton"
+      ? `<circle cx="41" cy="22" r="2.6" fill="#0f172a"/><circle cx="49" cy="22" r="2.6" fill="#0f172a"/>
+         <circle cx="41" cy="22" r="1.2" fill="#38bdf8"/><circle cx="49" cy="22" r="1.2" fill="#38bdf8"/>
+         <line x1="40" y1="29.5" x2="50" y2="29.5" stroke="#0f172a" stroke-width="2"/>
+         <line x1="43" y1="27.5" x2="43" y2="31.5" stroke="#0f172a" stroke-width="1.2"/><line x1="47" y1="27.5" x2="47" y2="31.5" stroke="#0f172a" stroke-width="1.2"/>`
+      : card.faction === "Zombie"
+      ? `<line x1="37" y1="16" x2="43" y2="19.5" stroke="#7f1d1d" stroke-width="1.6"/><line x1="39" y1="19" x2="41" y2="16" stroke="#7f1d1d" stroke-width="1.2"/>
+         <circle cx="41" cy="23" r="2.4" fill="#fef08a"/><circle cx="49" cy="21.5" r="1.6" fill="#fef08a"/>
+         <path d="M40 29 Q45 27 50 30" stroke="#0f172a" stroke-width="1.8" fill="none"/>`
+      : card.faction === "Phantom"
+      ? `<circle cx="41" cy="22" r="2.4" fill="#f0abfc"/><circle cx="49" cy="22" r="2.4" fill="#f0abfc"/>
+         <ellipse cx="45" cy="29" rx="2.5" ry="3.2" fill="#0f172a"/>`
+      : `<rect x="36.5" y="19" width="7.5" height="4.2" rx="1" fill="#0f172a"/><rect x="46" y="19" width="7.5" height="4.2" rx="1" fill="#0f172a"/><line x1="44" y1="20.5" x2="46" y2="20.5" stroke="#0f172a" stroke-width="1.6"/>
+         <path d="M41 28 Q45 31.5 49 28" stroke="#0f172a" stroke-width="1.8" fill="none"/>`;
+
+    const classHeadgear = card.cls === "Defender"
+      ? `<path d="M33 21 Q45 10 57 21 L55 25 L35 25 Z" fill="#64748b" stroke="#cbd5e1" stroke-width="1.2"/>`
+      : card.cls === "Attacker"
+      ? `<path d="M34 18 L56 18" stroke="#ef4444" stroke-width="3"/><polygon points="56,18 62,15 60,21" fill="#ef4444"/>`
+      : card.cls === "Speedster"
+      ? `<path d="M34 18 Q45 11 56 18 L61 18" stroke="#facc15" stroke-width="2.5" fill="none"/>
+         <line x1="12" y1="28" x2="24" y2="28" stroke="#38bdf8" stroke-width="1.8" stroke-linecap="round"/>
+         <line x1="9" y1="36" x2="22" y2="36" stroke="#38bdf8" stroke-width="1.8" stroke-linecap="round"/>`
+      : card.cls === "Support"
+      ? `<polygon points="33,21 45,7 57,21" fill="#581c87" stroke="#c084fc" stroke-width="1.2"/>`
+      : card.cls === "Boss"
+      ? `<polygon points="35,14 39,6 45,13 51,6 55,14" fill="#fbbf24" stroke="#92400e" stroke-width="1"/>`
+      : "";
+
+    const tier2Horns = isT2
+      ? `<polygon points="33,18 28,9 37,14" fill="#fbbf24"/><polygon points="57,18 62,9 53,14" fill="#fbbf24"/>`
+      : "";
+
+    const weapon = card.cls === "Defender"
+      ? `<rect x="12" y="36" width="16" height="32" rx="4" fill="#475569" stroke="${isT2 ? "#fbbf24" : "#e2e8f0"}" stroke-width="2"/>
+         <circle cx="20" cy="52" r="3" fill="${isT2 ? "#fbbf24" : "#94a3b8"}"/>`
+      : card.cls === "Attacker"
+      ? `<path d="M64 14 L77 23 L70 57 L60 54 Z" fill="${isT2 ? "#fbbf24" : "#f87171"}" stroke="#fff" stroke-width="1.3"/>
+         <line x1="65" y1="55" x2="63" y2="66" stroke="#92400e" stroke-width="3.5"/>`
+      : card.cls === "Speedster"
+      ? `<path d="M14 77 L76 77" stroke="${isT2 ? "#38bdf8" : "#facc15"}" stroke-width="4.2" stroke-linecap="round"/>
+         <circle cx="23" cy="81" r="3.4" fill="#fff" stroke="#0f172a" stroke-width="1"/><circle cx="67" cy="81" r="3.4" fill="#fff" stroke="#0f172a" stroke-width="1"/>`
+      : card.cls === "Support"
+      ? `<line x1="69" y1="18" x2="69" y2="79" stroke="#a855f7" stroke-width="3.2"/>
+         <circle cx="69" cy="16" r="6.8" fill="${isT2 ? "#fbbf24" : "#e879f9"}" stroke="#fff" stroke-width="1.2"/>`
+      : card.cls === "Boss"
+      ? `<path d="M64 12 L75 12 L72 63 L66 63 Z" fill="#fbbf24" stroke="#fff" stroke-width="1.3"/>
+         <line x1="61" y1="56" x2="77" y2="56" stroke="#f59e0b" stroke-width="3.5"/>`
+      : `<line x1="67" y1="22" x2="67" y2="68" stroke="${isT2 ? "#fbbf24" : "#cbd5e1"}" stroke-width="3.5"/>
+         <line x1="62" y1="56" x2="72" y2="56" stroke="#94a3b8" stroke-width="3"/>`;
+
+    const legs = card.faction === "Phantom"
+      ? `<path d="M35 60 L32 79 L40 73 L45 81 L50 73 L58 79 L55 60 Z" fill="${c}" opacity="0.78"/>`
+      : `<line x1="40" y1="60" x2="33" y2="79" stroke="${c}" stroke-width="4.2" stroke-linecap="round"/>
+         <line x1="50" y1="60" x2="57" y2="79" stroke="${c}" stroke-width="4.2" stroke-linecap="round"/>
+         <rect x="29" y="77" width="8" height="4.5" rx="2" fill="#334155"/><rect x="53" y="77" width="8" height="4.5" rx="2" fill="#334155"/>`;
+
+    return `<svg width="98" height="98" viewBox="0 0 90 90">
+      ${bgScenery}
+      ${aura}
+      ${bossCape}
+      <circle cx="45" cy="24" r="11.5" fill="${c}" stroke="#0f172a" stroke-width="2"/>
+      ${classHeadgear}
+      ${tier2Horns}
+      ${face}
+      <rect x="34.5" y="36" width="21" height="24" rx="5" fill="${c}" stroke="#0f172a" stroke-width="1.5"/>
+      <rect x="37.5" y="39" width="15" height="12" rx="2.5" fill="#1e293b" opacity="0.55" stroke="#cbd5e1" stroke-width="0.9"/>
+      <rect x="34.5" y="54" width="21" height="3.5" fill="#0f172a"/><rect x="42.5" y="53.5" width="5" height="4.5" rx="1" fill="#fbbf24"/>
+      <circle cx="33" cy="39" r="4.5" fill="${isT2 ? "#fbbf24" : "#64748b"}" stroke="#0f172a" stroke-width="1.2"/>
+      <circle cx="57" cy="39" r="4.5" fill="${isT2 ? "#fbbf24" : "#64748b"}" stroke="#0f172a" stroke-width="1.2"/>
+      <line x1="34.5" y1="42" x2="21" y2="53" stroke="${c}" stroke-width="4" stroke-linecap="round"/>
+      <line x1="55.5" y1="42" x2="67" y2="50" stroke="${c}" stroke-width="4" stroke-linecap="round"/>
+      ${legs}
+      ${weapon}
+    </svg>`;
+  }
+
+  function createFreshState() {
+    const owned = {};
+    STARTER_DECK_IDS.forEach(id => {
+      if (!owned[id]) owned[id] = { standard: 0, foil: 0, holo: 0, gold: 0 };
+      owned[id].standard += 1;
+    });
+    const today = new Date().toISOString().slice(0, 10);
+    return {
+      coins: 0,
+      owned,
+      decks: [{ id: "deck_1", name: "Starter Deck", cards: [...STARTER_DECK_IDS] }],
+      activeDeckId: "deck_1",
+      defeatedTrainers: {},
+      questDate: today,
+      rerolledToday: false,
+      quests: pickDailyQuests(),
+      musicOn: true,
+      sfxOn: true
+    };
+  }
+
+  function pickDailyQuests() {
+    const shuffled = [...QUEST_POOL].sort(() => Math.random() - 0.5);
+    return shuffled.slice(0, 3).map(q => ({ ...q, progress: 0, claimed: false }));
+  }
+
+  let state = loadState();
+  function loadState() {
+    try {
+      const raw = localStorage.getItem("battle_dudes_tcg_v2");
+      if (!raw) return createFreshState();
+      const parsed = JSON.parse(raw);
+      if (!parsed.defeatedTrainers) parsed.defeatedTrainers = {};
+      const today = new Date().toISOString().slice(0, 10);
+      if (parsed.questDate !== today) {
+        parsed.questDate = today;
+        parsed.rerolledToday = false;
+        parsed.quests = pickDailyQuests();
+      }
+      return parsed;
+    } catch {
+      return createFreshState();
+    }
+  }
+
+  function saveState() {
+    localStorage.setItem("battle_dudes_tcg_v2", JSON.stringify(state));
+    const pill = document.getElementById("autoSavePill");
+    if (pill) {
+      const now = new Date();
+      pill.textContent = `✅ Auto-Saved (${now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })})`;
+    }
+    updateHeaderHUD();
+  }
+
+  // Web Audio Engine
+  let audioCtx = null;
+  let musicTimer = null;
+  let musicMode = "lobby";
+  let noteStep = 0;
+
+  function ensureAudio() {
+    if (!audioCtx) {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (Ctx) audioCtx = new Ctx();
+    }
+    if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+  }
+
+  function playTone(freq, dur, type = "triangle", vol = 0.04) {
+    if (!audioCtx || audioCtx.state !== "running") return;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.value = freq;
+    gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + dur);
+  }
+
+  function playSfx(kind, pitchBoost = 0) {
+    if (!state.sfxOn) return;
+    ensureAudio();
+    if (kind === "hit") playTone(165, 0.15, "sawtooth", 0.07);
+    else if (kind === "dodge") { playTone(540, 0.08, "sine", 0.055); setTimeout(() => playTone(760, 0.11, "sine", 0.05), 55); }
+    else if (kind === "charge") playTone(380 + pitchBoost * 55, 0.09, "sine", 0.065);
+    else if (kind === "heal") playTone(520, 0.14, "triangle", 0.055);
+    else if (kind === "coin") { playTone(587, 0.1, "sine", 0.06); setTimeout(() => playTone(880, 0.18, "sine", 0.06), 80); }
+    else if (kind === "pack") { playTone(440, 0.12, "triangle", 0.06); setTimeout(() => playTone(660, 0.22, "triangle", 0.07), 100); }
+  }
+
+  function startMusicLoop() {
+    if (musicTimer) clearInterval(musicTimer);
+    const lobbyNotes = [261.6, 329.6, 392.0, 329.6, 293.7, 349.2, 440.0, 349.2];
+    const battleNotes = [220.0, 261.6, 329.6, 220.0, 246.9, 293.7, 349.2, 392.0];
+    musicTimer = setInterval(() => {
+      if (!state.musicOn) return;
+      const seq = musicMode === "battle" ? battleNotes : lobbyNotes;
+      playTone(seq[noteStep % seq.length], 0.22, musicMode === "battle" ? "square" : "triangle", 0.02);
+      noteStep++;
+    }, musicMode === "battle" ? 210 : 320);
+  }
+  function setMusicMode(mode) {
+    if (musicMode !== mode) {
+      musicMode = mode;
+      startMusicLoop();
+    }
+  }
+  document.addEventListener("pointerdown", () => { ensureAudio(); if (!musicTimer) startMusicLoop(); }, { once: true });
+
+  function showToast(msg) {
+    const el = document.createElement("div");
+    el.className = "toast";
+    el.textContent = msg;
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 2600);
+  }
+
+  function totalOwnedCount(id) {
+    const o = state.owned[id];
+    if (!o) return 0;
+    return (o.standard || 0) + (o.foil || 0) + (o.holo || 0) + (o.gold || 0);
+  }
+
+  function bestFinishForCard(id) {
+    const o = state.owned[id];
+    if (!o) return "standard";
+    if (o.gold > 0) return "gold";
+    if (o.holo > 0) return "holo";
+    if (o.foil > 0) return "foil";
+    return "standard";
+  }
+
+  function renderCardHTML(card, finish = "standard", footerHTML = "") {
+    const finClass = finish !== "standard" ? `finish-${finish}` : "";
+    const finBadge = finish !== "standard" ? `<span class="finish-tag">${FINISH_LABELS[finish]}</span>` : "";
+    const tierBadge = card.tier === 2
+      ? `<span class="tier-badge t2">⭐ Tier II</span>`
+      : `<span class="tier-badge">Tier I</span>`;
+    const classPassive = card.cls === "Support"
+      ? "<br/>🔮 Bench: +20%/+10% Heal"
+      : card.cls === "Speedster"
+      ? `<br/>💨 Evasion: ${card.evade || 25}% Dodge`
+      : "";
+    const stats = card.cls === "Item"
+      ? `<div class="c-skill">${card.desc}</div>`
+      : `<div class="c-meta"><span>${CLASS_ICONS[card.cls]} ${card.cls}</span><span>❤️ ${card.hp} HP</span></div>
+         <div class="c-skill">⚔️ <strong>${card.atk[0]}</strong> (${card.atk[1]} DMG)${classPassive}</div>`;
+    return `<div class="t-card f-${card.faction} ${finClass}">
+      <div class="c-top"><span>${FACTION_ICONS[card.faction]} ${card.faction}</span>${tierBadge}</div>
+      ${finBadge}
+      <div class="c-art">${buildCardSVG(card)}</div>
+      <div class="c-name">${card.name}</div>
+      ${stats}
+      ${footerHTML}
+    </div>`;
+  }
+
+  function updateHeaderHUD() {
+    document.getElementById("coinCount").textContent = state.coins.toLocaleString();
+    document.getElementById("deckCountBadge").textContent = state.decks.length;
+    const unlockedCount = CARDS.filter(c => totalOwnedCount(c.id) > 0).length;
+    document.getElementById("colHeaderBadge").textContent = unlockedCount;
+    document.getElementById("musicToggleBtn").textContent = `🎵 Music: ${state.musicOn ? "On" : "Off"}`;
+    document.getElementById("sfxToggleBtn").textContent = `🔊 SFX: ${state.sfxOn ? "On" : "Off"}`;
+    const claimable = state.quests.some(q => q.progress >= q.goal && !q.claimed);
+    document.getElementById("questBadge").style.display = claimable ? "inline-block" : "none";
+  }
+
+  function switchTab(tabName) {
+    document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tabName));
+    document.querySelectorAll(".section").forEach(s => s.classList.toggle("active", s.id === `tab-${tabName}`));
+    if (tabName === "arena") renderArenaLobby();
+    if (tabName === "online") renderOnlineRoom();
+    if (tabName === "packs") renderPackShop();
+    if (tabName === "decks") renderDeckBuilder();
+    if (tabName === "collection") renderCollection();
+  }
+
+  document.querySelectorAll(".nav-btn").forEach(btn => {
+    btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+  });
+  document.getElementById("headerInfoBtn").addEventListener("click", () => switchTab("info"));
+  document.getElementById("musicToggleBtn").addEventListener("click", () => { ensureAudio(); state.musicOn = !state.musicOn; saveState(); });
+  document.getElementById("sfxToggleBtn").addEventListener("click", () => { ensureAudio(); state.sfxOn = !state.sfxOn; saveState(); });
+
+  // 3-METHOD SAVE & BACKUP MANAGER
+  document.getElementById("openSaveModalBtn").addEventListener("click", () => {
+    document.getElementById("saveModal").classList.add("open");
+  });
+  document.getElementById("closeSaveModalBtn").addEventListener("click", () => {
+    document.getElementById("saveModal").classList.remove("open");
+  });
+  document.getElementById("manualQuickSaveBtn").addEventListener("click", () => {
+    saveState();
+    showToast("⚡ Game progress saved!");
+  });
+
+  document.getElementById("downloadSaveFileBtn").addEventListener("click", () => {
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    const dateStr = new Date().toISOString().slice(0, 10);
+    a.href = url;
+    a.download = `battle-dudes-save-${dateStr}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast("⬇️ Downloaded .json save file!");
+  });
+
+  function applyImportedState(parsed) {
+    if (!parsed || typeof parsed.coins !== "number" || !parsed.owned || !Array.isArray(parsed.decks) || parsed.decks.length === 0) {
+      throw new Error("Invalid save format");
+    }
+    if (!parsed.defeatedTrainers) parsed.defeatedTrainers = {};
+    state = parsed;
+    saveState();
+    switchTab("arena");
+    showToast("✅ Save progress restored!");
+  }
+
+  document.getElementById("uploadSaveFileInput").addEventListener("change", (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        applyImportedState(JSON.parse(reader.result));
+        document.getElementById("saveModal").classList.remove("open");
+      } catch {
+        showToast("❌ Invalid .json save file!");
+      }
+      e.target.value = "";
+    };
+    reader.readAsText(file);
+  });
+
+  document.getElementById("exportSaveCodeBtn").addEventListener("click", () => {
+    const json = JSON.stringify(state);
+    const b64 = btoa(unescape(encodeURIComponent(json)));
+    const code = `DUDESAVE1:${b64}`;
+    const box = document.getElementById("saveCodeBox");
+    box.value = code;
+    box.select();
+    try { document.execCommand("copy"); } catch {}
+    if (navigator.clipboard) navigator.clipboard.writeText(code).catch(() => {});
+    showToast("📋 Save Code generated & copied!");
+  });
+
+  document.getElementById("importSaveCodeBtn").addEventListener("click", () => {
+    const raw = document.getElementById("saveCodeBox").value.trim();
+    if (!raw.startsWith("DUDESAVE1:")) return showToast("❌ Code must start with DUDESAVE1:");
+    try {
+      const b64 = raw.slice("DUDESAVE1:".length);
+      const json = decodeURIComponent(escape(atob(b64)));
+      applyImportedState(JSON.parse(json));
+      document.getElementById("saveModal").classList.remove("open");
+    } catch {
+      showToast("❌ Corrupted Save Code!");
+    }
+  });
+
+  // DAILY QUESTS
+  function advanceQuest(type, extra = {}) {
+    let changed = false;
+    state.quests.forEach(q => {
+      if (q.claimed || q.progress >= q.goal) return;
+      if (q.type === type) {
+        if (type === "trainer" && q.targetId !== extra.trainerId) return;
+        q.progress = Math.min(q.goal, q.progress + (extra.amount || 1));
+        changed = true;
+      }
+    });
+    if (changed) saveState();
+  }
+
+  function renderDailyQuests() {
+    const container = document.getElementById("dailyQuestsList");
+    container.innerHTML = state.quests.map((q, idx) => {
+      const done = q.progress >= q.goal;
+      const btn = q.claimed
+        ? `<button disabled>✅ Claimed</button>`
+        : done
+        ? `<button class="success" data-claim-quest="${idx}">Claim +${q.reward} 🪙</button>`
+        : `<span style="font-size:0.78rem;color:var(--muted);">Reward: +${q.reward} 🪙</span>`;
+      return `<div class="box" style="margin:0;background:#0f172a;">
+        <div style="font-weight:700;margin-bottom:4px;">${q.label}</div>
+        <div style="font-size:0.8rem;color:var(--muted);margin-bottom:8px;">Progress: ${q.progress} / ${q.goal}</div>
+        ${btn}
+      </div>`;
+    }).join("");
+
+    container.querySelectorAll("[data-claim-quest]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const q = state.quests[Number(btn.dataset.claimQuest)];
+        if (q && !q.claimed && q.progress >= q.goal) {
+          q.claimed = true;
+          state.coins += q.reward;
+          playSfx("coin");
+          saveState();
+          renderDailyQuests();
+          showToast(`Claimed +${q.reward} Coins!`);
+        }
+      });
+    });
+
+    const rerollBtn = document.getElementById("rerollQuestsBtn");
+    rerollBtn.disabled = state.rerolledToday;
+    rerollBtn.textContent = state.rerolledToday ? "🎲 Rerolled Today" : "🎲 New Quest Set (1/day)";
+  }
+
+  document.getElementById("rerollQuestsBtn").addEventListener("click", () => {
+    if (state.rerolledToday) return;
+    state.rerolledToday = true;
+    state.quests = pickDailyQuests();
+    saveState();
+    renderDailyQuests();
+    showToast("Refreshed Daily Quests!");
+  });
+
+  // ARENA & TIER I / TIER II REMATCH TRAINERS
+  let battle = null;
+  let chargeInterval = null;
+  const selectedTrainerTiers = {};
+
+  function renderDeckSelector(selectEl) {
+    selectEl.innerHTML = state.decks.map(d => `<option value="${d.id}" ${d.id === state.activeDeckId ? "selected" : ""}>${d.name} (${d.cards.length}/12)</option>`).join("");
+    selectEl.onchange = () => {
+      state.activeDeckId = selectEl.value;
+      saveState();
+    };
+  }
+
+  function renderArenaLobby() {
+    renderDeckSelector(document.getElementById("arenaDeckSelect"));
+    renderDailyQuests();
+    const grid = document.getElementById("trainerGrid");
+    grid.innerHTML = TRAINERS.map(t => {
+      const unlockedT2 = Boolean(state.defeatedTrainers && state.defeatedTrainers[t.id]);
+      if (selectedTrainerTiers[t.id] === undefined) {
+        selectedTrainerTiers[t.id] = unlockedT2 ? 2 : 1;
+      }
+      if (!unlockedT2) selectedTrainerTiers[t.id] = 1;
+      const tier = selectedTrainerTiers[t.id];
+      const payout = tier === 2 ? t.reward2 : t.reward1;
+      const statusBadge = unlockedT2
+        ? `<span style="font-size:0.7rem;background:#78350f;color:#fde68a;border:1px solid #f59e0b;padding:2px 6px;border-radius:999px;">⭐ Rematch Unlocked</span>`
+        : `<span style="font-size:0.7rem;background:#0f172a;color:#94a3b8;border:1px solid #334155;padding:2px 6px;border-radius:999px;">Tier I</span>`;
+
+      return `
+        <div class="trainer-card ${unlockedT2 ? "t2-unlocked" : ""}">
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
+              <strong style="font-size:1rem;">${t.name}</strong>
+              ${statusBadge}
+            </div>
+            <div style="font-size:0.8rem;color:var(--muted);margin-top:2px;">${t.title}</div>
+            <div class="tier-toggle-row">
+              <button class="${tier === 1 ? "primary" : ""}" data-set-tr-tier="${t.id}|1">Tier I (${t.reward1} 🪙)</button>
+              <button class="${tier === 2 ? "gold-btn" : ""}" data-set-tr-tier="${t.id}|2" ${unlockedT2 ? "" : "disabled"}>${unlockedT2 ? `⭐ Tier II (${t.reward2} 🪙)` : "🔒 Beat Tier I"}</button>
+            </div>
+            <div style="margin-top:8px;font-size:0.85rem;color:#fbbf24;font-weight:700;">
+              Selected Payout: +${payout} 🪙 (${tier === 2 ? "⭐ Tier II Roster" : "Tier I Roster"})
+            </div>
+          </div>
+          <button class="${tier === 2 ? "gold-btn" : "primary"}" data-fight-trainer="${t.id}">
+            ⚔️ ${tier === 2 ? `Rematch ${t.name} (Tier II)` : `Battle ${t.name}`}
+          </button>
+        </div>
+      `;
+    }).join("");
+
+    grid.querySelectorAll("[data-set-tr-tier]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const [tid, tNum] = btn.dataset.setTrTier.split("|");
+        selectedTrainerTiers[tid] = Number(tNum);
+        renderArenaLobby();
+      });
+    });
+
+    grid.querySelectorAll("[data-fight-trainer]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const tr = TRAINERS.find(x => x.id === btn.dataset.fightTrainer);
+        if (!tr) return;
+        const tier = selectedTrainerTiers[tr.id] || 1;
+        const enemyDeckIds = tier === 2 ? tr.deck2 : tr.deck1;
+        const reward = tier === 2 ? tr.reward2 : tr.reward1;
+        const displayName = tier === 2 ? `${tr.name} (⭐ Tier II)` : tr.name;
+        startBattle({ mode: "trainer", trainer: tr, trainerTier: tier, name: displayName, reward, enemyDeckIds });
+      });
+    });
+  }
+
+  function makeUnitInstance(cardId, finish = "standard") {
+    const base = CARD_MAP[cardId];
+    return { ...base, uid: Math.random().toString(36).slice(2), curHp: base.hp, maxHp: base.hp, guard: 0, boost: 0, reflect: 0, finish, firstStrike: true };
+  }
+
+  function isFrontlineUnit(id) {
+    const c = CARD_MAP[id];
+    return c && c.cls !== "Item" && c.cls !== "Support";
+  }
+
+  function startBattle({ mode, trainer = null, trainerTier = 1, name, reward, enemyDeckIds }) {
+    const activeDeck = state.decks.find(d => d.id === state.activeDeckId) || state.decks[0];
+    if (!activeDeck || activeDeck.cards.length < 12) {
+      return showToast("Your active deck needs 12 cards first!");
+    }
+    const pPile = [...activeDeck.cards].sort(() => Math.random() - 0.5);
+    const ePile = [...enemyDeckIds].sort(() => Math.random() - 0.5);
+
+    const pHand = pPile.splice(0, 3);
+    const eHand = ePile.splice(0, 3);
+
+    if (!pHand.some(isFrontlineUnit)) {
+      const idx = pPile.findIndex(isFrontlineUnit);
+      if (idx !== -1) { const swap = pPile.splice(idx, 1)[0]; pPile.push(pHand.pop()); pHand.push(swap); }
+    }
+    if (!eHand.some(isFrontlineUnit)) {
+      const idx = ePile.findIndex(isFrontlineUnit);
+      if (idx !== -1) { const swap = ePile.splice(idx, 1)[0]; ePile.push(eHand.pop()); eHand.push(swap); }
+    }
+
+    const pFirstIdx = pHand.findIndex(isFrontlineUnit);
+    const pFirstId = pFirstIdx !== -1 ? pHand.splice(pFirstIdx, 1)[0] : pHand.splice(pHand.findIndex(id => CARD_MAP[id].cls !== "Item"), 1)[0];
+    const eFirstIdx = eHand.findIndex(isFrontlineUnit);
+    const eFirstId = eFirstIdx !== -1 ? eHand.splice(eFirstIdx, 1)[0] : eHand.splice(eHand.findIndex(id => CARD_MAP[id].cls !== "Item"), 1)[0];
+
+    battle = {
+      mode,
+      trainer,
+      trainerTier,
+      enemyName: name,
+      reward,
+      turn: "player",
+      charging: false,
+      pActive: makeUnitInstance(pFirstId, bestFinishForCard(pFirstId)),
+      pBench: [],
+      pHand,
+      pPile,
+      pKOs: 0,
+      eActive: makeUnitInstance(eFirstId, trainerTier === 2 ? "foil" : "standard"),
+      eBench: [],
+      eHand,
+      ePile,
+      eKOs: 0,
+      logs: [`Battle started against ${name}! Your turn first.`]
+    };
+
+    setMusicMode("battle");
+    document.getElementById("trainerLobby").style.display = "none";
+    document.getElementById("battleStage").style.display = "block";
+    document.getElementById("powerChargeBox").style.display = "none";
+    renderBattleStage();
+  }
+
+  function logBattle(msg) {
+    battle.logs.unshift(msg);
+    if (battle.logs.length > 30) battle.logs.pop();
+  }
+
+  function applyBenchSupportHealing(side) {
+    const active = side === "player" ? battle.pActive : battle.eActive;
+    const bench = side === "player" ? battle.pBench : battle.eBench;
+    if (!active || active.curHp <= 0 || active.curHp >= active.maxHp) return;
+    bench.filter(b => b.cls === "Support").forEach(sup => {
+      const pct = sup.faction === active.faction ? 0.20 : 0.10;
+      const healAmt = Math.max(5, Math.round(active.maxHp * pct));
+      const before = active.curHp;
+      active.curHp = Math.min(active.maxHp, active.curHp + healAmt);
+      const gained = active.curHp - before;
+      if (gained > 0) {
+        if (side === "player") playSfx("heal");
+        logBattle(`🔮 ${sup.name} healed ${active.name} for +${gained} HP (${sup.faction === active.faction ? "20% Same Faction" : "10% Cross-Faction"})!`);
+      }
+    });
+  }
+
+  function renderFighterSlot(label, unit, bench, isPlayer) {
+    if (!unit) return `<div><strong>${label}:</strong> Selecting fighter...</div>`;
+    const pct = Math.max(0, Math.round((unit.curHp / unit.maxHp) * 100));
+    const benchHTML = bench.map((b, i) => {
+      if (b.cls === "Support") {
+        return `<span class="mini-chip" style="border-color:#a855f7;">🔮 ${b.name} (Stays on Bench)</span>`;
+      }
+      return isPlayer
+        ? `<button class="mini-chip" data-swap-bench="${i}" ${battle.turn !== "player" || battle.charging ? "disabled" : ""}>🔄 Swap: ${b.name} (${b.curHp} HP)</button>`
+        : `<span class="mini-chip">${b.name} (${b.curHp} HP)</span>`;
+    }).join("");
+
+    const evadeBadge = unit.cls === "Speedster" ? `<span style="color:#38bdf8;font-weight:700;">💨 ${unit.evade || 25}% Dodge</span>` : "";
+
+    return `
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <strong>${label}: ${unit.name}</strong>
+        <span>${FACTION_ICONS[unit.faction]} ${unit.faction} • ${CLASS_ICONS[unit.cls]} ${unit.cls}</span>
+      </div>
+      <div class="hp-bar"><div class="hp-fill" style="width:${pct}%"></div></div>
+      <div style="font-size:0.8rem;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;">
+        <span>HP: ${unit.curHp} / ${unit.maxHp}</span>
+        <span>${evadeBadge} ${unit.guard ? `🛡️ Guard -${unit.guard}` : ""} ${unit.boost ? `⚔️ +${unit.boost} DMG` : ""} ${unit.reflect ? `👻 Reflect ${unit.reflect}` : ""}</span>
+      </div>
+      <div style="margin-top:8px;display:flex;justify-content:center;">${buildCardSVG(unit)}</div>
+      <div style="font-size:0.75rem;color:var(--muted);margin-top:6px;">🪑 Bench (${bench.length}/2):</div>
+      <div class="bench-row">${benchHTML || `<span style="font-size:0.75rem;color:var(--muted);">Empty</span>`}</div>
+    `;
+  }
+
+  function renderBattleStage() {
+    if (!battle) return;
+    document.getElementById("battleHeader").textContent = `⚔️ You vs. ${battle.enemyName}`;
+    document.getElementById("koScorePill").textContent = `KOs: You ${battle.pKOs} / 3 — Foe ${battle.eKOs} / 3`;
+    document.getElementById("drawPileCount").textContent = battle.pPile.length;
+
+    const isPlayerTurn = battle.turn === "player";
+    const banner = document.getElementById("turnBanner");
+    banner.className = `turn-banner ${isPlayerTurn ? "player" : "enemy"}`;
+    banner.textContent = isPlayerTurn
+      ? "🟢 YOUR TURN — Play Cards, Swap, or Attack"
+      : `🔴 OPPONENT'S TURN — ${battle.enemyName} is acting...`;
+
+    const pSlot = document.getElementById("playerSlot");
+    const eSlot = document.getElementById("enemySlot");
+    pSlot.classList.toggle("active-turn", isPlayerTurn);
+    eSlot.classList.toggle("active-turn", !isPlayerTurn);
+    pSlot.innerHTML = renderFighterSlot("Your Active", battle.pActive, battle.pBench, true);
+    eSlot.innerHTML = renderFighterSlot(battle.enemyName, battle.eActive, battle.eBench, false);
+
+    document.getElementById("handLockOverlay").style.display = isPlayerTurn ? "none" : "flex";
+
+    document.querySelectorAll("[data-swap-bench]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        if (battle.turn !== "player" || battle.charging) return;
+        const idx = Number(btn.dataset.swapBench);
+        const chosen = battle.pBench.splice(idx, 1)[0];
+        if (!chosen || chosen.cls === "Support") return;
+        battle.pBench.push(battle.pActive);
+        battle.pActive = chosen;
+        logBattle(`Swapped in ${chosen.name}!`);
+        endPlayerTurn();
+      });
+    });
+
+    const handDiv = document.getElementById("battleHand");
+    handDiv.innerHTML = battle.pHand.map((id, i) => {
+      const c = CARD_MAP[id];
+      const label = c.cls === "Item" ? c.desc : c.cls === "Support" ? "🔮 Send to Bench" : `🪑 Bench (${c.hp} HP)`;
+      return `<button data-play-hand="${i}" ${!isPlayerTurn || battle.charging ? "disabled" : ""}>${FACTION_ICONS[c.faction]} ${c.name} — ${label}</button>`;
+    }).join("") || `<span style="font-size:0.8rem;color:var(--muted);">No cards in hand</span>`;
+
+    handDiv.querySelectorAll("[data-play-hand]").forEach(btn => {
+      btn.addEventListener("click", () => playHandCard(Number(btn.dataset.playHand)));
+    });
+
+    const actDiv = document.getElementById("battleActions");
+    if (battle.pActive) {
+      const u = battle.pActive;
+      actDiv.innerHTML = `
+        <button class="gold-btn" id="startChargeAtkBtn" ${!isPlayerTurn || battle.charging ? "disabled" : ""}>
+          ⚡ Attack: ${u.atk[0]} (${u.atk[1]} Base DMG — 3.0s Charge!)
+        </button>
+      `;
+      document.getElementById("startChargeAtkBtn").addEventListener("click", startPowerChargeAttack);
+    }
+    document.getElementById("battleLog").innerHTML = battle.logs.map(l => `<div>${l}</div>`).join("");
+  }
+
+  function playHandCard(idx) {
+    if (!battle || battle.turn !== "player" || battle.charging) return;
+    const id = battle.pHand[idx];
+    const c = CARD_MAP[id];
+    if (c.cls === "Item") {
+      battle.pHand.splice(idx, 1);
+      advanceQuest("item", { amount: 1 });
+      if (c.effect === "heal40") {
+        battle.pActive.curHp = Math.min(battle.pActive.maxHp, battle.pActive.curHp + 40);
+        playSfx("heal");
+        logBattle(`Used Health Potion! ${battle.pActive.name} healed +40 HP.`);
+      } else if (c.effect === "guard20") {
+        battle.pActive.guard += 20;
+        logBattle(`Used Iron Buckler! +20 Guard.`);
+      } else if (c.effect === "boost20") {
+        battle.pActive.boost += 20;
+        logBattle(`Used Whetstone! +20 DMG on next attack.`);
+      } else if (c.effect === "draw2") {
+        for (let k = 0; k < 2 && battle.pPile.length; k++) battle.pHand.push(battle.pPile.shift());
+        logBattle(`Used Energy Drink! Drew up to 2 cards.`);
+      } else if (c.effect === "cloak25") {
+        battle.pActive.guard += 25;
+        battle.pActive.reflect += 10;
+        logBattle(`Used Phantom Cloak! +25 Guard & 10 Reflect DMG.`);
+      } else if (c.effect === "lantern") {
+        battle.pActive.curHp = Math.min(battle.pActive.maxHp, battle.pActive.curHp + 25);
+        battle.pActive.boost += 15;
+        playSfx("heal");
+        logBattle(`Used Soul Lantern! +25 HP & +15 DMG on next hit.`);
+      }
+      renderBattleStage();
+    } else {
+      if (battle.pBench.length >= 2) return showToast("Bench is full (max 2 Dudes)!");
+      battle.pHand.splice(idx, 1);
+      battle.pBench.push(makeUnitInstance(id, bestFinishForCard(id)));
+      logBattle(`Placed ${c.name} onto your Bench.`);
+      renderBattleStage();
+    }
+  }
+
+  // 3.0-SECOND POWER CHARGE BOX (+10% DMG PER HIT UP TO 8 HITS)
+  function startPowerChargeAttack() {
+    if (!battle || battle.turn !== "player" || battle.charging) return;
+    battle.charging = true;
+    renderBattleStage();
+
+    const chargeBox = document.getElementById("powerChargeBox");
+    const chargeField = document.getElementById("chargeField");
+    const statsPill = document.getElementById("chargeStatsPill");
+    chargeBox.style.display = "block";
+
+    let hits = 0;
+    const maxHits = 8;
+    const durationMs = 3000;
+    const startTime = performance.now();
+
+    function spawnTarget() {
+      chargeField.innerHTML = "";
+      if (hits >= maxHits) return;
+      const btn = document.createElement("button");
+      btn.className = "power-target-btn";
+      btn.textContent = "⚡ POWER! (+10%)";
+      const maxX = Math.max(20, chargeField.clientWidth - 155);
+      const maxY = Math.max(15, chargeField.clientHeight - 46);
+      btn.style.left = `${Math.floor(10 + Math.random() * maxX)}px`;
+      btn.style.top = `${Math.floor(10 + Math.random() * maxY)}px`;
+      btn.addEventListener("pointerdown", (e) => {
+        e.preventDefault();
+        if (!battle || !battle.charging || hits >= maxHits) return;
+        hits++;
+        playSfx("charge", hits);
+        spawnTarget();
+      });
+      chargeField.appendChild(btn);
+    }
+
+    spawnTarget();
+
+    if (chargeInterval) clearInterval(chargeInterval);
+    chargeInterval = setInterval(() => {
+      const elapsed = performance.now() - startTime;
+      const remaining = Math.max(0, (durationMs - elapsed) / 1000);
+      statsPill.textContent = `Time: ${remaining.toFixed(1)}s | Charge: +${hits * 10}% (${hits}/${maxHits} Hits)`;
+      if (remaining <= 0) {
+        clearInterval(chargeInterval);
+        chargeInterval = null;
+        chargeBox.style.display = "none";
+        chargeField.innerHTML = "";
+        if (battle) {
+          battle.charging = false;
+          resolvePlayerAttack(hits);
+        }
+      }
+    }, 60);
+  }
+
+  function applyAttack(attacker, defender, chargeBonusPct = 0) {
+    const [atkName, baseDmg, trait] = attacker.atk;
+    const chargeMult = 1 + (chargeBonusPct / 100);
+    let dmg = Math.round(baseDmg * chargeMult) + (attacker.boost || 0);
+    attacker.boost = 0;
+
+    const hasAdv = ADVANTAGE[attacker.faction] === defender.faction;
+    if (hasAdv) dmg += 20;
+    if (trait === "rush" && (attacker.firstStrike || attacker.curHp === attacker.maxHp)) dmg += 15;
+    attacker.firstStrike = false;
+
+    if (trait === "guard") attacker.guard = (attacker.guard || 0) + 15;
+    if (trait === "heal10") attacker.curHp = Math.min(attacker.maxHp, attacker.curHp + 10);
+    if (trait === "heal15") attacker.curHp = Math.min(attacker.maxHp, attacker.curHp + 15);
+    if (trait === "heal20") attacker.curHp = Math.min(attacker.maxHp, attacker.curHp + 20);
+
+    const evadeChance = defender.cls === "Speedster" ? (defender.evade || 25) : 0;
+    if (evadeChance > 0 && Math.random() * 100 < evadeChance) {
+      if (defender.reflect > 0) {
+        attacker.curHp = Math.max(1, attacker.curHp - defender.reflect);
+        defender.reflect = 0;
+      }
+      return { atkName, finalDmg: 0, hasAdv, evaded: true, evadeChance };
+    }
+
+    const blocked = Math.min(dmg, defender.guard || 0);
+    defender.guard = Math.max(0, (defender.guard || 0) - blocked);
+    const finalDmg = Math.max(5, dmg - blocked);
+    defender.curHp = Math.max(0, defender.curHp - finalDmg);
+
+    if (defender.reflect > 0) {
+      attacker.curHp = Math.max(1, attacker.curHp - defender.reflect);
+      defender.reflect = 0;
+    }
+    return { atkName, finalDmg, hasAdv, evaded: false, evadeChance: 0 };
+  }
+
+  function resolvePlayerAttack(hits) {
+    if (!battle || !battle.pActive || !battle.eActive) return;
+    const chargePct = hits * 10;
+    const res = applyAttack(battle.pActive, battle.eActive, chargePct);
+    if (res.evaded) {
+      playSfx("dodge");
+      logBattle(`💨 ${battle.eActive.name} dodged ${battle.pActive.name}'s ${res.atkName} (${res.evadeChance}% Speedster Evasion)!`);
+    } else {
+      playSfx("hit");
+      logBattle(`${battle.pActive.name} used ${res.atkName} (+${chargePct}% Charge) for ${res.finalDmg} DMG${res.hasAdv ? " (+20 Faction Advantage!)" : ""}!`);
+    }
+
+    if (battle.eActive.curHp <= 0) {
+      battle.pKOs += 1;
+      advanceQuest("ko", { amount: 1 });
+      logBattle(`💥 Knocked out ${battle.eActive.name}! (${battle.pKOs}/3 KOs)`);
+      if (battle.pKOs >= 3) return finishBattle(true);
+
+      const benchFighterIdx = battle.eBench.findIndex(b => b.cls !== "Support");
+      if (benchFighterIdx !== -1) {
+        battle.eActive = battle.eBench.splice(benchFighterIdx, 1)[0];
+      } else {
+        const nextHandIdx = battle.eHand.findIndex(isFrontlineUnit);
+        if (nextHandIdx !== -1) {
+          battle.eActive = makeUnitInstance(battle.eHand.splice(nextHandIdx, 1)[0], battle.trainerTier === 2 ? "foil" : "standard");
+        } else {
+          const nextPileIdx = battle.ePile.findIndex(isFrontlineUnit);
+          if (nextPileIdx !== -1) battle.eActive = makeUnitInstance(battle.ePile.splice(nextPileIdx, 1)[0], battle.trainerTier === 2 ? "foil" : "standard");
+          else return finishBattle(true);
+        }
+      }
+    }
+    endPlayerTurn();
+  }
+
+  function endPlayerTurn() {
+    if (!battle) return;
+    applyBenchSupportHealing("player");
+    battle.turn = "enemy";
+    renderBattleStage();
+
+    setTimeout(() => {
+      if (!battle || battle.turn !== "enemy") return;
+      if (battle.ePile.length > 0) {
+        battle.eHand.push(battle.ePile.shift());
+        logBattle(`${battle.enemyName} drew a card.`);
+      }
+      if (battle.eBench.length < 2) {
+        const benchCandidateIdx = battle.eHand.findIndex(id => CARD_MAP[id].cls !== "Item");
+        if (benchCandidateIdx !== -1) {
+          const placed = makeUnitInstance(battle.eHand.splice(benchCandidateIdx, 1)[0], battle.trainerTier === 2 ? "foil" : "standard");
+          battle.eBench.push(placed);
+          logBattle(`${battle.enemyName} placed ${placed.name} onto their Bench!`);
+        }
+      }
+      renderBattleStage();
+    }, 650);
+
+    setTimeout(() => {
+      if (!battle || battle.turn !== "enemy") return;
+      const chargeBonus = battle.trainerTier === 2 ? 30 : 20;
+      const res = applyAttack(battle.eActive, battle.pActive, chargeBonus);
+      if (res.evaded) {
+        playSfx("dodge");
+        logBattle(`💨 Your ${battle.pActive.name} dodged ${battle.enemyName}'s ${res.atkName} (${res.evadeChance}% Speedster Evasion)!`);
+      } else {
+        playSfx("hit");
+        logBattle(`${battle.enemyName}'s ${battle.eActive.name} used ${res.atkName} for ${res.finalDmg} DMG${res.hasAdv ? " (+20 Faction Advantage!)" : ""}!`);
+      }
+
+      if (battle.pActive.curHp <= 0) {
+        battle.eKOs += 1;
+        logBattle(`💀 Your ${battle.pActive.name} was knocked out! (${battle.eKOs}/3 KOs)`);
+        if (battle.eKOs >= 3) return finishBattle(false);
+
+        const pBenchIdx = battle.pBench.findIndex(b => b.cls !== "Support");
+        if (pBenchIdx !== -1) {
+          battle.pActive = battle.pBench.splice(pBenchIdx, 1)[0];
+          logBattle(`${battle.pActive.name} stepped up from your Bench!`);
+        } else {
+          const pHandIdx = battle.pHand.findIndex(isFrontlineUnit);
+          if (pHandIdx !== -1) {
+            const nextId = battle.pHand.splice(pHandIdx, 1)[0];
+            battle.pActive = makeUnitInstance(nextId, bestFinishForCard(nextId));
+          } else {
+            return finishBattle(false);
+          }
+        }
+      }
+
+      applyBenchSupportHealing("enemy");
+
+      if (battle.pPile.length > 0) {
+        const drawn = battle.pPile.shift();
+        battle.pHand.push(drawn);
+        logBattle(`Your Turn! Drew ${CARD_MAP[drawn].name}.`);
+      } else {
+        logBattle(`Your Turn!`);
+      }
+      battle.turn = "player";
+      renderBattleStage();
+    }, 1450);
+  }
+
+  function finishBattle(won) {
+    if (chargeInterval) { clearInterval(chargeInterval); chargeInterval = null; }
+    setMusicMode("lobby");
+    if (won) {
+      state.coins += battle.reward;
+      playSfx("coin");
+      advanceQuest("win", { amount: 1 });
+      let unlockedNewTier = false;
+      if (battle.mode === "trainer" && battle.trainer) {
+        advanceQuest("trainer", { trainerId: battle.trainer.id });
+        if (!state.defeatedTrainers) state.defeatedTrainers = {};
+        if (!state.defeatedTrainers[battle.trainer.id]) {
+          state.defeatedTrainers[battle.trainer.id] = true;
+          selectedTrainerTiers[battle.trainer.id] = 2;
+          unlockedNewTier = true;
+        }
+      }
+      if (battle.mode === "online") advanceQuest("online_battle", { amount: 1 });
+      saveState();
+      showToast(unlockedNewTier
+        ? `🏆 Victory! +${battle.reward} 🪙 & Unlocked ⭐ Tier II Rematch!`
+        : `🏆 Victory! Earned +${battle.reward} Coins!`
+      );
+    } else {
+      showToast("Defeated! Upgrade your deck or try again.");
+    }
+    battle = null;
+    document.getElementById("battleStage").style.display = "none";
+    document.getElementById("trainerLobby").style.display = "block";
+    renderArenaLobby();
+  }
+
+  document.getElementById("forfeitBtn").addEventListener("click", () => {
+    if (battle) finishBattle(false);
+  });
+
+  // ONLINE ROOM & TRADING
+  let roomState = { code: null, partnerName: null, partnerOffer: null };
+
+  function renderOnlineRoom() {
+    renderDeckSelector(document.getElementById("onlineDeckSelect"));
+    document.getElementById("onlineLobbyBox").style.display = roomState.code ? "none" : "block";
+    document.getElementById("onlineActiveRoom").style.display = roomState.code ? "block" : "none";
+    if (!roomState.code) return;
+
+    document.getElementById("activeRoomCode").textContent = roomState.code;
+    document.getElementById("roomStatusText").textContent = roomState.partnerName
+      ? `Connected with ${roomState.partnerName}`
+      : "Share this code with a friend or invite Sparring Rival Kai.";
+
+    const offerSel = document.getElementById("tradeOfferSelect");
+    const options = [];
+    Object.entries(state.owned).forEach(([id, counts]) => {
+      FINISHES.forEach(fin => {
+        if ((counts[fin] || 0) > 0 && CARD_MAP[id]) {
+          options.push(`<option value="${id}|${fin}">${CARD_MAP[id].name} (${FINISH_LABELS[fin]}) x${counts[fin]}</option>`);
+        }
+      });
+    });
+    offerSel.innerHTML = options.join("");
+    document.getElementById("partnerOfferBox").textContent = roomState.partnerOffer
+      ? `${CARD_MAP[roomState.partnerOffer.id].name} (${FINISH_LABELS[roomState.partnerOffer.finish]})`
+      : "Waiting for partner offer...";
+  }
+
+  document.getElementById("createRoomBtn").addEventListener("click", () => {
+    const num = Math.floor(1000 + Math.random() * 9000);
+    roomState = { code: `DUDE-${num}`, partnerName: null, partnerOffer: null };
+    renderOnlineRoom();
+    showToast(`Created room ${roomState.code}`);
+  });
+
+  document.getElementById("joinRoomBtn").addEventListener("click", () => {
+    const raw = document.getElementById("joinRoomInput").value.trim().toUpperCase();
+    if (!raw) return showToast("Enter a DUDE-XXXX room code!");
+    const code = raw.startsWith("DUDE-") ? raw : `DUDE-${raw}`;
+    const unitPool = CARDS.filter(c => c.faction !== "Item");
+    const randomCard = unitPool[Math.floor(Math.random() * unitPool.length)];
+    roomState = { code, partnerName: "Friend Lobby Host", partnerOffer: { id: randomCard.id, finish: "foil" } };
+    renderOnlineRoom();
+    showToast(`Joined ${code}!`);
+  });
+
+  document.getElementById("inviteBotBtn").addEventListener("click", () => {
+    const unitPool = CARDS.filter(c => c.faction !== "Item");
+    const randomCard = unitPool[Math.floor(Math.random() * unitPool.length)];
+    roomState.partnerName = "Sparring Rival Kai";
+    roomState.partnerOffer = { id: randomCard.id, finish: Math.random() < 0.2 ? "foil" : "standard" };
+    renderOnlineRoom();
+    showToast("Sparring Rival Kai joined your room!");
+  });
+
+  document.getElementById("copyRoomBtn").addEventListener("click", () => {
+    if (roomState.code) {
+      try { navigator.clipboard.writeText(roomState.code); } catch {}
+    }
+    showToast(`Copied ${roomState.code}!`);
+  });
+
+  document.getElementById("leaveRoomBtn").addEventListener("click", () => {
+    roomState = { code: null, partnerName: null, partnerOffer: null };
+    renderOnlineRoom();
+  });
+
+  document.getElementById("startOnlineBattleBtn").addEventListener("click", () => {
+    if (!roomState.partnerName) return showToast("Invite a friend or Sparring Rival Kai first!");
+    switchTab("arena");
+    startBattle({ mode: "online", name: roomState.partnerName, reward: 250, enemyDeckIds: TRAINERS[3].deck1 });
+  });
+
+  document.getElementById("confirmTradeBtn").addEventListener("click", () => {
+    if (!roomState.partnerName || !roomState.partnerOffer) return showToast("Need a connected partner offering a card!");
+    const val = document.getElementById("tradeOfferSelect").value;
+    if (!val) return;
+    const [giveId, giveFin] = val.split("|");
+    if (!state.owned[giveId] || (state.owned[giveId][giveFin] || 0) <= 0) return showToast("You don't own that finish!");
+
+    state.owned[giveId][giveFin] -= 1;
+    const recv = roomState.partnerOffer;
+    if (!state.owned[recv.id]) state.owned[recv.id] = { standard: 0, foil: 0, holo: 0, gold: 0 };
+    state.owned[recv.id][recv.finish] += 1;
+
+    const maxAllowed = totalOwnedCount(giveId);
+    state.decks.forEach(d => {
+      let seen = 0;
+      d.cards = d.cards.filter(cid => {
+        if (cid !== giveId) return true;
+        seen++;
+        return seen <= maxAllowed;
+      });
+    });
+
+    advanceQuest("trade", { amount: 1 });
+    playSfx("coin");
+    const unitPool = CARDS.filter(c => c.faction !== "Item");
+    const nextCard = unitPool[Math.floor(Math.random() * unitPool.length)];
+    roomState.partnerOffer = { id: nextCard.id, finish: Math.random() < 0.2 ? "holo" : "standard" };
+    saveState();
+    renderOnlineRoom();
+    showToast(`Traded ${CARD_MAP[giveId].name} for ${CARD_MAP[recv.id].name} (${FINISH_LABELS[recv.finish]})!`);
+  });
+
+  // PACK SHOP (1,000 COINS STANDARD + 3,000 COINS LUCKY PACKS)
+  function renderPackShop() {
+    const stdGrid = document.getElementById("packShopGrid");
+    stdGrid.innerHTML = FACTIONS.map(f => `
+      <div class="box" style="margin:0;display:flex;flex-direction:column;justify-content:space-between;gap:10px;">
+        <div>
+          <div style="font-size:1.05rem;font-weight:800;">${FACTION_ICONS[f]} ${f} Faction Pack</div>
+          <p style="font-size:0.78rem;color:var(--muted);margin-top:4px;">4 ${f} cards<br/>Unit Odds: 78% Tier I • 17% ⭐ Tier II • 4% 👑 Tier I Boss • 1% ⭐👑 Tier II Boss<br/>Finish Odds: 87.5% Std • 10% ✨ Foil • 2% 🌈 Holo • 0.5% 👑 Gold</p>
+        </div>
+        <button class="primary" data-buy-std-pack="${f}" ${state.coins < 1000 ? "disabled" : ""}>Buy Standard Pack — 1,000 🪙</button>
+      </div>
+    `).join("");
+
+    stdGrid.querySelectorAll("[data-buy-std-pack]").forEach(btn => {
+      btn.addEventListener("click", () => openFactionPack(btn.dataset.buyStdPack, false));
+    });
+
+    const luckyGrid = document.getElementById("luckyPackShopGrid");
+    luckyGrid.innerHTML = FACTIONS.map(f => `
+      <div class="box lucky-pack-card" style="margin:0;display:flex;flex-direction:column;justify-content:space-between;gap:10px;">
+        <div>
+          <div style="font-size:1.05rem;font-weight:800;color:#fbbf24;">🍀 Lucky ${FACTION_ICONS[f]} ${f} Pack</div>
+          <p style="font-size:0.78rem;color:#fde68a;margin-top:4px;">4 ${f} cards (Boosted Odds!)<br/>Unit Odds: 62% Tier I • 27% ⭐ Tier II • 8% 👑 Tier I Boss • 3% ⭐👑 Tier II Boss<br/>Finish Odds: 74% Std • 19% ✨ Foil • 5.5% 🌈 Holo • 1.5% 👑 Gold</p>
+        </div>
+        <button class="gold-btn" data-buy-lucky-pack="${f}" ${state.coins < 3000 ? "disabled" : ""}>Buy Lucky Pack — 3,000 🪙</button>
+      </div>
+    `).join("");
+
+    luckyGrid.querySelectorAll("[data-buy-lucky-pack]").forEach(btn => {
+      btn.addEventListener("click", () => openFactionPack(btn.dataset.buyLuckyPack, true));
+    });
+  }
+
+  function rollFinish(isLucky = false) {
+    const r = Math.random();
+    if (isLucky) {
+      if (r < 0.015) return "gold";
+      if (r < 0.070) return "holo";
+      if (r < 0.260) return "foil";
+      return "standard";
+    }
+    if (r < 0.005) return "gold";
+    if (r < 0.025) return "holo";
+    if (r < 0.125) return "foil";
+    return "standard";
+  }
+
+  function rollFactionCard(faction, isLucky = false) {
+    const t1NonBoss = CARDS.filter(c => c.faction === faction && c.tier === 1 && c.cls !== "Boss");
+    const t2NonBoss = CARDS.filter(c => c.faction === faction && c.tier === 2 && c.cls !== "Boss");
+    const t1Boss = CARDS.filter(c => c.faction === faction && c.tier === 1 && c.cls === "Boss");
+    const t2Boss = CARDS.filter(c => c.faction === faction && c.tier === 2 && c.cls === "Boss");
+
+    const r = Math.random();
+    let pool = t1NonBoss;
+    if (isLucky) {
+      if (r < 0.62) {
+        pool = t1NonBoss;
+      } else if (r < 0.89) {
+        pool = t2NonBoss.length ? t2NonBoss : t1NonBoss;
+      } else if (r < 0.97) {
+        pool = t1Boss.length ? t1Boss : t1NonBoss;
+      } else {
+        pool = t2Boss.length ? t2Boss : t1NonBoss;
+      }
+    } else {
+      if (r < 0.78) {
+        pool = t1NonBoss;
+      } else if (r < 0.95) {
+        pool = t2NonBoss.length ? t2NonBoss : t1NonBoss;
+      } else if (r < 0.99) {
+        pool = t1Boss.length ? t1Boss : t1NonBoss;
+      } else {
+        pool = t2Boss.length ? t2Boss : t1NonBoss;
+      }
+    }
+    return pool[Math.floor(Math.random() * pool.length)];
+  }
+
+  function openFactionPack(faction, isLucky = false) {
+    const cost = isLucky ? 3000 : 1000;
+    if (state.coins < cost) return showToast(`Need ${cost.toLocaleString()} Coins!`);
+    state.coins -= cost;
+    const pulls = [];
+    for (let i = 0; i < 4; i++) {
+      const card = rollFactionCard(faction, isLucky);
+      const finish = rollFinish(isLucky);
+      if (!state.owned[card.id]) state.owned[card.id] = { standard: 0, foil: 0, holo: 0, gold: 0 };
+      state.owned[card.id][finish] += 1;
+      pulls.push({ card, finish });
+    }
+    playSfx("pack");
+    saveState();
+    renderPackShop();
+    const box = document.getElementById("packRevealBox");
+    box.style.display = "block";
+    document.getElementById("packRevealTitle").textContent = isLucky
+      ? `🍀 Lucky ${faction} Pack Opened!`
+      : `🎉 ${faction} Faction Pack Opened!`;
+    document.getElementById("packRevealCards").innerHTML = pulls.map(p => renderCardHTML(p.card, p.finish)).join("");
+  }
+
+  document.getElementById("closeRevealBtn").addEventListener("click", () => {
+    document.getElementById("packRevealBox").style.display = "none";
+  });
+
+  // DECK BUILDER (UP TO 4 DECKS)
+  let deckPoolFaction = "All";
+
+  function renderDeckBuilder() {
+    const activeDeck = state.decks.find(d => d.id === state.activeDeckId) || state.decks[0];
+    state.activeDeckId = activeDeck.id;
+
+    const slotsBar = document.getElementById("deckSlotsBar");
+    slotsBar.innerHTML = state.decks.map(d =>
+      `<button class="${d.id === activeDeck.id ? "primary" : ""}" data-select-deck="${d.id}">🃏 ${d.name} (${d.cards.length}/12)</button>`
+    ).join("");
+    slotsBar.querySelectorAll("[data-select-deck]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.activeDeckId = btn.dataset.selectDeck;
+        saveState();
+        renderDeckBuilder();
+      });
+    });
+
+    document.getElementById("deckNameInput").value = activeDeck.name;
+    document.getElementById("newDeckSlotBtn").disabled = state.decks.length >= 4;
+    document.getElementById("deleteDeckSlotBtn").disabled = state.decks.length <= 1;
+    document.getElementById("deckCardTotal").textContent = activeDeck.cards.length;
+
+    const curGrid = document.getElementById("currentDeckCards");
+    curGrid.innerHTML = activeDeck.cards.map((id, idx) => {
+      const c = CARD_MAP[id];
+      return renderCardHTML(c, bestFinishForCard(id), `<button class="danger" data-remove-deck-idx="${idx}">Remove</button>`);
+    }).join("");
+    curGrid.querySelectorAll("[data-remove-deck-idx]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        activeDeck.cards.splice(Number(btn.dataset.removeDeckIdx), 1);
+        saveState();
+        renderDeckBuilder();
+      });
+    });
+
+    const fBar = document.getElementById("deckPoolFilters");
+    fBar.innerHTML = ["All", ...FACTIONS, "Item"].map(f =>
+      `<button class="${deckPoolFaction === f ? "active" : ""}" data-dp-fac="${f}">${f}</button>`
+    ).join("");
+    fBar.querySelectorAll("[data-dp-fac]").forEach(btn => {
+      btn.addEventListener("click", () => { deckPoolFaction = btn.dataset.dpFac; renderDeckBuilder(); });
+    });
+
+    const ownedCards = CARDS.filter(c => totalOwnedCount(c.id) > 0 && (deckPoolFaction === "All" || c.faction === deckPoolFaction));
+    const poolGrid = document.getElementById("deckOwnedPool");
+    poolGrid.innerHTML = ownedCards.map(c => {
+      const ownedTotal = totalOwnedCount(c.id);
+      const inDeck = activeDeck.cards.filter(x => x === c.id).length;
+      const canAdd = activeDeck.cards.length < 12 && inDeck < Math.min(2, ownedTotal);
+      return renderCardHTML(
+        c,
+        bestFinishForCard(c.id),
+        `<div style="font-size:0.75rem;color:var(--muted);">In Deck: ${inDeck}/${Math.min(2, ownedTotal)} (Owned: ${ownedTotal})</div>
+         <button class="success" data-add-deck-id="${c.id}" ${canAdd ? "" : "disabled"}>➕ Add to Deck</button>`
+      );
+    }).join("");
+
+    poolGrid.querySelectorAll("[data-add-deck-id]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const cid = btn.dataset.addDeckId;
+        const ownedTotal = totalOwnedCount(cid);
+        const inDeck = activeDeck.cards.filter(x => x === cid).length;
+        if (activeDeck.cards.length < 12 && inDeck < Math.min(2, ownedTotal)) {
+          activeDeck.cards.push(cid);
+          saveState();
+          renderDeckBuilder();
+        }
+      });
+    });
+  }
+
+  document.getElementById("saveDeckNameBtn").addEventListener("click", () => {
+    const activeDeck = state.decks.find(d => d.id === state.activeDeckId);
+    const val = document.getElementById("deckNameInput").value.trim();
+    if (activeDeck && val) {
+      activeDeck.name = val.slice(0, 24);
+      saveState();
+      renderDeckBuilder();
+      showToast("Deck renamed!");
+    }
+  });
+
+  document.getElementById("newDeckSlotBtn").addEventListener("click", () => {
+    if (state.decks.length >= 4) return;
+    const id = `deck_${Date.now()}`;
+    state.decks.push({ id, name: `Custom Deck ${state.decks.length + 1}`, cards: [...state.decks[0].cards] });
+    state.activeDeckId = id;
+    saveState();
+    renderDeckBuilder();
+    showToast("Created new deck slot!");
+  });
+
+  document.getElementById("deleteDeckSlotBtn").addEventListener("click", () => {
+    if (state.decks.length <= 1) return;
+    state.decks = state.decks.filter(d => d.id !== state.activeDeckId);
+    state.activeDeckId = state.decks[0].id;
+    saveState();
+    renderDeckBuilder();
+    showToast("Deleted deck slot.");
+  });
+
+  // COLLECTION
+  let colFaction = "All";
+  let colClass = "All";
+  let colTier = "All";
+  let colFinish = "All";
+
+  function renderCollection() {
+    let uniqueOwned = 0;
+    let totalCards = 0;
+    CARDS.forEach(c => {
+      const cnt = totalOwnedCount(c.id);
+      if (cnt > 0) uniqueOwned++;
+      totalCards += cnt;
+    });
+    document.getElementById("collectionStatsText").textContent = `Unlocked ${uniqueOwned} / ${CARDS.length} Unique Cards (${totalCards} Total Copies Owned)`;
+
+    document.getElementById("collectionFactionFilters").innerHTML = ["All", ...FACTIONS, "Item"].map(f =>
+      `<button class="${colFaction === f ? "active" : ""}" data-cf="${f}">${f}</button>`
+    ).join("");
+    document.getElementById("collectionClassFilters").innerHTML = ["All", ...CLASSES, "Item"].map(cl =>
+      `<button class="${colClass === cl ? "active" : ""}" data-cc="${cl}">${cl}</button>`
+    ).join("");
+    document.getElementById("collectionTierFilters").innerHTML = ["All", "Tier I", "Tier II"].map(tr =>
+      `<button class="${colTier === tr ? "active" : ""}" data-ct="${tr}">${tr}</button>`
+    ).join("");
+    document.getElementById("collectionFinishFilters").innerHTML = ["All", ...FINISHES].map(fn =>
+      `<button class="${colFinish === fn ? "active" : ""}" data-cfin="${fn}">${fn === "All" ? "All Finishes" : FINISH_LABELS[fn]}</button>`
+    ).join("");
+
+    document.querySelectorAll("[data-cf]").forEach(b => b.addEventListener("click", () => { colFaction = b.dataset.cf; renderCollection(); }));
+    document.querySelectorAll("[data-cc]").forEach(b => b.addEventListener("click", () => { colClass = b.dataset.cc; renderCollection(); }));
+    document.querySelectorAll("[data-ct]").forEach(b => b.addEventListener("click", () => { colTier = b.dataset.ct; renderCollection(); }));
+    document.querySelectorAll("[data-cfin]").forEach(b => b.addEventListener("click", () => { colFinish = b.dataset.cfin; renderCollection(); }));
+
+    const list = CARDS.filter(c => {
+      if (colFaction !== "All" && c.faction !== colFaction) return false;
+      if (colClass !== "All" && c.cls !== colClass) return false;
+      if (colTier === "Tier I" && c.tier !== 1) return false;
+      if (colTier === "Tier II" && c.tier !== 2) return false;
+      if (colFinish !== "All") {
+        const o = state.owned[c.id];
+        if (!o || (o[colFinish] || 0) <= 0) return false;
+      }
+      return true;
+    });
+
+    document.getElementById("collectionGrid").innerHTML = list.map(c => {
+      const o = state.owned[c.id] || { standard: 0, foil: 0, holo: 0, gold: 0 };
+      const total = totalOwnedCount(c.id);
+      const dispFinish = colFinish !== "All" ? colFinish : bestFinishForCard(c.id);
+      const breakdown = total === 0
+        ? `<div style="font-size:0.75rem;color:#ef4444;font-weight:700;">🔒 Locked (0 Owned)</div>`
+        : `<div style="font-size:0.72rem;color:var(--muted);">Std:${o.standard} | ✨${o.foil} | 🌈${o.holo} | 👑${o.gold}</div>`;
+      return `<div style="opacity:${total === 0 ? "0.48" : "1"}">${renderCardHTML(c, dispFinish, breakdown)}</div>`;
+    }).join("");
+  }
+
+  // RESET PROGRESS
+  document.getElementById("openResetModalBtn").addEventListener("click", () => {
+    document.getElementById("resetModal").classList.add("open");
+  });
+  document.getElementById("cancelResetBtn").addEventListener("click", () => {
+    document.getElementById("resetModal").classList.remove("open");
+  });
+  document.getElementById("confirmResetBtn").addEventListener("click", () => {
+    state = createFreshState();
+    saveState();
+    document.getElementById("resetModal").classList.remove("open");
+    renderCollection();
+    showToast("Progress reset to 0 Coins & 1 Starter Deck!");
+  });
+
+  // Boot
+  updateHeaderHUD();
+  renderArenaLobby();
+})();
+</script>
+<script>
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    });
+  }
+</script>
+</body>
+</html>
